@@ -1,0 +1,36 @@
+# Android
+*.iml
+.gradle
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
+.externalNativeBuild
+.cxx
+local.properties
+/build
+capture.png
+
+# Built, temporary, and generated files
+**/build
+*.apk
+*.ap_
+*.dex
+*.class
+bin/
+gen/
+out/
+
+# Kotlin
+.kotlin
+/kotlin-daemon-embeddable-*.jar
+
+# macOS
+.DS_Store
+
+# User-specific configurations
+SRS.txt
+.gemini/
