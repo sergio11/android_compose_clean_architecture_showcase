@@ -3,12 +3,11 @@ package com.dreamsoftware.simpsonsexplorer.infra.database.dao
 import androidx.room.*
 import com.dreamsoftware.simpsonsexplorer.infra.database.entity.CharacterEntity
 import com.dreamsoftware.simpsonsexplorer.infra.database.entity.EpisodeEntity
-import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface CharacterDao {
     @Query("SELECT * FROM characters")
-    fun getAllCharacters(): Flow<List<CharacterEntity>>
+    suspend fun getAllCharacters(): List<CharacterEntity>
 
     @Query("SELECT * FROM characters WHERE id = :id")
     suspend fun getCharacterById(id: Int): CharacterEntity?
@@ -20,13 +19,13 @@ interface CharacterDao {
     suspend fun updateFavoriteStatus(id: Int, isFavorite: Boolean)
 
     @Query("SELECT * FROM characters WHERE isFavorite = 1")
-    fun getFavoriteCharacters(): Flow<List<CharacterEntity>>
+    suspend fun getFavoriteCharacters(): List<CharacterEntity>
 }
 
 @Dao
 interface EpisodeDao {
     @Query("SELECT * FROM episodes")
-    fun getAllEpisodes(): Flow<List<EpisodeEntity>>
+    suspend fun getAllEpisodes(): List<EpisodeEntity>
 
     @Query("SELECT * FROM episodes WHERE id = :id")
     suspend fun getEpisodeById(id: Int): EpisodeEntity?

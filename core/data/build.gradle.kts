@@ -24,6 +24,13 @@ dependencies {
     implementation(project(":core:domain"))
     implementation(project(":infra:network"))
     implementation(project(":infra:database"))
-    
+    implementation(project(":infra:cache"))
+
     implementation(libs.hilt.android)
+    implementation(libs.kotlinx.coroutines.core)
+
+    // Testing
+    testImplementation(libs.junit)
+    testImplementation(libs.mockk)
+    testImplementation(libs.kotlinx.coroutines.test)
 }
