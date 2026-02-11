@@ -3,6 +3,8 @@ package com.dreamsoftware.simpsonsexplorer.core.data.repository
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.LocalDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.MemoryDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.RemoteDataSource
+import com.dreamsoftware.simpsonsexplorer.core.data.network.NetworkStatus
+import com.dreamsoftware.simpsonsexplorer.core.data.policy.CachePolicy
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.Result
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Episode
@@ -19,7 +21,9 @@ import javax.inject.Singleton
 class EpisodeRepositoryImpl @Inject constructor(
     private val remoteDataSource: RemoteDataSource,
     private val localDataSource: LocalDataSource,
-    private val memoryDataSource: MemoryDataSource
+    private val memoryDataSource: MemoryDataSource,
+    private val cachePolicy: CachePolicy,
+    private val networkStatus: NetworkStatus
 ) : BaseRepository(), EpisodeRepository {
 
     companion object {
@@ -27,44 +31,54 @@ class EpisodeRepositoryImpl @Inject constructor(
         private const val EPISODE_KEY_PREFIX = "episode_"
     }
 
-    override suspend fun getAllEpisodes(): Result<List<Episode>, DomainError> {
-        val result = getFromMemory<List<Episode>>(ALL_EPISODES_KEY, memoryDataSource)
+    override suspend fun getAllEpisodes(): Result<List<Episode>, DomainError> =
+        getFromMemory<List<Episode>>(ALL_EPISODES_KEY, memoryDataSource)
             ?.takeIf { it.isNotEmpty() }
             ?.let { success(it) }
-            ?: executeLocal { localDataSource.getAllEpisodes() }.onSuccess { local ->
-                executeMemoryPut { memoryDataSource.put(ALL_EPISODES_KEY, local) }
+            ?: run {
+                val cachedData = (executeLocal { localDataSource.getAllEpisodes() } as? Result.Success)?.value
+                when {
+                    cachedData != null && cachePolicy.isCacheValid(cachedData.lastUpdated) -> {
+                        executeMemoryPut { memoryDataSource.put(ALL_EPISODES_KEY, cachedData.data) }
+                        success(cachedData.data)
+                    }
+                    networkStatus.isOnline() -> {
+                        executeRemote { remoteDataSource.getEpisodes() }.onSuccess { remote ->
+                            executeLocal { localDataSource.saveEpisodes(remote) }
+                            executeMemoryPut { memoryDataSource.put(ALL_EPISODES_KEY, remote) }
+                        }
+                    }
+                    cachedData != null -> {
+                        executeMemoryPut { memoryDataSource.put(ALL_EPISODES_KEY, cachedData.data) }
+                        success(cachedData.data)
+                    }
+                    else -> failure(DomainError.NoConnection)
+                }
             }
-
-        if (result is Result.Success && result.value.isNotEmpty()) {
-            return result
-        }
-
-        return executeRemote { remoteDataSource.getEpisodes() }.onSuccess { remote ->
-            executeLocal { localDataSource.saveEpisodes(remote) }
-            executeMemoryPut { memoryDataSource.put(ALL_EPISODES_KEY, remote) }
-        }
-    }
 
     override suspend fun getEpisodeById(id: Int): Result<Episode, DomainError> {
         val memKey = "$EPISODE_KEY_PREFIX$id"
-
-        val memoryResult = getFromMemory<Episode>(memKey, memoryDataSource)?.let { success(it) }
-        if (memoryResult != null) return memoryResult
-
-        val localResult = executeLocal { localDataSource.getEpisodeById(id) }.onSuccess { ep ->
-            executeMemoryPut { memoryDataSource.put(memKey, ep) }
-        }
-        if (localResult is Result.Success) return localResult
-
-        val remoteResult = executeRemote { remoteDataSource.getEpisodeById(id) }
-        if (remoteResult is Result.Success) {
-            val ep = remoteResult.value
-            executeLocal { localDataSource.saveEpisodes(listOf(ep)) }
-            executeMemoryPut { memoryDataSource.put(memKey, ep) }
-            return success(ep)
-        }
-
-        return failure(DomainError.NotFound)
+        return getFromMemory<Episode>(memKey, memoryDataSource)?.let { success(it) }
+            ?: run {
+                val cachedData = (executeLocal { localDataSource.getEpisodeById(id) } as? Result.Success)?.value
+                when {
+                    cachedData != null && cachePolicy.isCacheValid(cachedData.lastUpdated) -> {
+                        executeMemoryPut { memoryDataSource.put(memKey, cachedData.data) }
+                        success(cachedData.data)
+                    }
+                    networkStatus.isOnline() -> {
+                        executeRemote { remoteDataSource.getEpisodeById(id) }.onSuccess { remote ->
+                            executeLocal { localDataSource.saveEpisodes(listOf(remote)) }
+                            executeMemoryPut { memoryDataSource.put(memKey, remote) }
+                        }
+                    }
+                    cachedData != null -> {
+                        executeMemoryPut { memoryDataSource.put(memKey, cachedData.data) }
+                        success(cachedData.data)
+                    }
+                    else -> failure(DomainError.NoConnection)
+                }
+            }
     }
 
     override suspend fun syncEpisodes(): Result<Unit, DomainError> {

@@ -18,14 +18,15 @@ fun CharacterDto.toDomain() = Character(
     episodes = episodes
 )
 
-fun CharacterDto.toEntity() = CharacterEntity(
+fun CharacterDto.toEntity(lastUpdated: Long = 0) = CharacterEntity(
     id = id,
     name = name,
     status = status,
     occupation = occupation,
     gender = gender,
     origin = origin,
-    imageUrl = image
+    imageUrl = image,
+    lastUpdated = lastUpdated
 )
 
 fun CharacterEntity.toDomain() = Character(
@@ -48,13 +49,14 @@ fun EpisodeDto.toDomain() = Episode(
     characters = characters
 )
 
-fun EpisodeDto.toEntity() = EpisodeEntity(
+fun EpisodeDto.toEntity(lastUpdated: Long = 0) = EpisodeEntity(
     id = id,
     name = name,
     description = description,
     season = season,
     episodeNumber = episode,
-    airDate = airDate
+    airDate = airDate,
+    lastUpdated = lastUpdated
 )
 
 fun EpisodeEntity.toDomain() = Episode(
