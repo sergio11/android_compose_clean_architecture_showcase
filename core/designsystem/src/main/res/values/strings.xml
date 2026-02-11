@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Common -->
+    <string name="retry">Retry</string>
+    <string name="back">Back</string>
+    <string name="search">Search</string>
+    <string name="clear">Clear</string>
+    <string name="error_title">Something went wrong</string>
+    <string name="loading">Loading...</string>
+
+    <!-- Characters -->
+    <string name="characters_title">Characters</string>
+    <string name="character_detail_title">Character Details</string>
+    <string name="search_characters">Search characters...</string>
+    <string name="no_characters_found">No characters found</string>
+    <string name="character_not_found">Character not found</string>
+    <string name="no_results_found">No results found</string>
+    <string name="search_prompt">Search for characters by name</string>
+
+    <!-- Character Details -->
+    <string name="status">Status</string>
+    <string name="occupation">Occupation</string>
+    <string name="gender">Gender</string>
+    <string name="origin">Origin</string>
+    <string name="episodes">Episodes</string>
+
+    <!-- Episodes -->
+    <string name="episodes_title">Episodes</string>
+    <string name="no_episodes_found">No episodes found</string>
+
+    <!-- Favorites -->
+    <string name="favorites_title">Favorites</string>
+    <string name="no_favorites">No favorites yet</string>
+    <string name="added_to_favorites">Added to favorites</string>
+    <string name="removed_from_favorites">Removed from favorites</string>
+    <string name="add_to_favorites">Add to favorites</string>
+    <string name="remove_from_favorites">Remove from favorites</string>
+
+    <!-- Errors -->
+    <string name="error_no_internet">No internet connection</string>
+    <string name="error_not_found">Not found</string>
+    <string name="error_server">Server error, please try again</string>
+    <string name="error_unauthorized">Unauthorized access</string>
+    <string name="error_unknown">An unexpected error occurred</string>
+
+    <!-- Status -->
+    <string name="status_alive">Alive</string>
+    <string name="status_dead">Dead</string>
+    <string name="status_unknown">Unknown</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_character_image">Character image</string>
+    <string name="cd_favorite_icon">Favorite</string>
+</resources>
