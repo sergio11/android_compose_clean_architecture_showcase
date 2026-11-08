@@ -34,3 +34,6 @@ out/
 # User-specific configurations
 SRS.txt
 .gemini/
+
+# GitHub Actions workflows (not tracked - CI managed externally)
+.github/workflows/
