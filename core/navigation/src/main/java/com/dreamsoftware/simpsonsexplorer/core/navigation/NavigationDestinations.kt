@@ -1,9 +1,10 @@
-package com.dreamsoftware.simpsonsexplorer.core.ui.navigation
+package com.dreamsoftware.simpsonsexplorer.core.navigation
 
 import kotlinx.serialization.Serializable
 
 /**
  * Navigation destinations for the Simpsons Explorer app using Navigation 3.
+ * Pure Kotlin module: no Android UI dependencies.
  */
 sealed interface SimpsonDestination {
     @Serializable
@@ -20,4 +21,7 @@ sealed interface SimpsonDestination {
 
     @Serializable
     data object Favorites : SimpsonDestination
+
+    @Serializable
+    data class EpisodeDetail(val episodeId: Int) : SimpsonDestination
 }

@@ -1,6 +1,6 @@
 package com.dreamsoftware.simpsonsexplorer.core.ui.support
 
-import com.dreamsoftware.simpsonsexplorer.core.ui.R
+import com.dreamsoftware.simpsonsexplorer.core.designsystem.R
 import javax.inject.Inject
 
 /**

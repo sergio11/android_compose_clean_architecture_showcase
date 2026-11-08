@@ -1,3 +1,5 @@
+package com.dreamsoftware.simpsonsexplorer.infra.network.di
+
 import com.dreamsoftware.simpsonsexplorer.core.data.network.NetworkStatus
 import com.dreamsoftware.simpsonsexplorer.infra.network.SimpsonsApiService
 import com.dreamsoftware.simpsonsexplorer.infra.network.connectivity.NetworkStatusImpl

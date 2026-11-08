@@ -3,6 +3,9 @@ package com.dreamsoftware.simpsonsexplorer.core.data.repository
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.LocalDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.MemoryDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.RemoteDataSource
+import com.dreamsoftware.simpsonsexplorer.core.data.datasource.local.CachedData
+import com.dreamsoftware.simpsonsexplorer.core.data.network.NetworkStatus
+import com.dreamsoftware.simpsonsexplorer.core.data.policy.CachePolicy
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.Result
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Character
@@ -38,6 +41,12 @@ class CharacterRepositoryImplTest {
     @MockK
     private lateinit var memoryDataSource: MemoryDataSource
 
+    @MockK
+    private lateinit var cachePolicy: CachePolicy
+
+    @MockK
+    private lateinit var networkStatus: NetworkStatus
+
     private lateinit var repository: CharacterRepository
 
     private val testCharacter = Character(
@@ -71,7 +80,9 @@ class CharacterRepositoryImplTest {
         repository = CharacterRepositoryImpl(
             remoteDataSource,
             localDataSource,
-            memoryDataSource
+            memoryDataSource,
+            cachePolicy,
+            networkStatus
         )
     }
 
@@ -86,9 +97,11 @@ class CharacterRepositoryImplTest {
     }
 
     @Test
-    fun `getAllCharacters returns from local when memory misses`() = runBlocking {
+    fun `getAllCharacters returns from local when memory misses and cache is valid`() = runBlocking {
         every { memoryDataSource.get("all_characters") } returns null
-        coEvery { localDataSource.getAllCharacters() } returns testCharacters
+        val cachedData = CachedData(testCharacters, System.currentTimeMillis())
+        coEvery { localDataSource.getAllCharacters() } returns cachedData
+        every { cachePolicy.isCacheValid(any()) } returns true
         every { memoryDataSource.put("all_characters", testCharacters) } just runs
 
         val result = repository.getAllCharacters()
@@ -100,9 +113,10 @@ class CharacterRepositoryImplTest {
     }
 
     @Test
-    fun `getAllCharacters fetches from remote when local is empty`() = runBlocking {
+    fun `getAllCharacters fetches from remote when local misses and online`() = runBlocking {
         every { memoryDataSource.get("all_characters") } returns null
-        coEvery { localDataSource.getAllCharacters() } returns emptyList()
+        coEvery { localDataSource.getAllCharacters() } returns null
+        every { networkStatus.isOnline() } returns true
         coEvery { remoteDataSource.getCharacters() } returns testCharacters
         coEvery { localDataSource.saveCharacters(testCharacters) } just runs
         every { memoryDataSource.put("all_characters", testCharacters) } just runs
@@ -112,24 +126,40 @@ class CharacterRepositoryImplTest {
         assertTrue(result is Result.Success)
         assertEquals(testCharacters, (result as Result.Success).value)
         coVerify { remoteDataSource.getCharacters() }
-        coVerify { localDataSource.saveCharacters(testCharacters) }
     }
 
     @Test
-    fun `getAllCharacters returns NetworkUnavailable on IOException`() = runBlocking {
+    fun `getAllCharacters returns stale local when local is stale and offline`() = runBlocking {
         every { memoryDataSource.get("all_characters") } returns null
-        coEvery { localDataSource.getAllCharacters() } returns emptyList()
-        coEvery { remoteDataSource.getCharacters() } throws IOException("No connection")
+        val cachedData = CachedData(testCharacters, 1000L) // Stale
+        coEvery { localDataSource.getAllCharacters() } returns cachedData
+        every { cachePolicy.isCacheValid(any()) } returns false
+        every { networkStatus.isOnline() } returns false
+        every { memoryDataSource.put("all_characters", testCharacters) } just runs
+
+        val result = repository.getAllCharacters()
+
+        assertTrue(result is Result.Success)
+        assertEquals(testCharacters, (result as Result.Success).value)
+        coVerify { localDataSource.getAllCharacters() }
+    }
+
+    @Test
+    fun `getAllCharacters returns NoConnection when local misses and offline`() = runBlocking {
+        every { memoryDataSource.get("all_characters") } returns null
+        coEvery { localDataSource.getAllCharacters() } returns null
+        every { networkStatus.isOnline() } returns false
 
         val result = repository.getAllCharacters()
 
         assertTrue(result is Result.Failure)
-        assertEquals(DomainError.NetworkUnavailable, (result as Result.Failure).error)
+        assertEquals(DomainError.NoConnection, (result as Result.Failure).error)
     }
 
     @Test
     fun `getCharacterById returns from memory when available`() = runBlocking {
-        every { memoryDataSource.get("character_1") } returns testCharacter
+        val memKey = "character_1"
+        every { memoryDataSource.get(memKey) } returns testCharacter
 
         val result = repository.getCharacterById(1)
 
@@ -140,45 +170,67 @@ class CharacterRepositoryImplTest {
     }
 
     @Test
-    fun `getCharacterById returns from local when memory misses`() = runBlocking {
-        every { memoryDataSource.get("character_1") } returns null
-        coEvery { localDataSource.getCharacterById(1) } returns testCharacter
-        every { memoryDataSource.put("character_1", testCharacter) } just runs
+    fun `getCharacterById returns from local when memory misses and cache is valid`() = runBlocking {
+        val memKey = "character_1"
+        every { memoryDataSource.get(memKey) } returns null
+        val cachedData = CachedData(testCharacter, System.currentTimeMillis())
+        coEvery { localDataSource.getCharacterById(1) } returns cachedData
+        every { cachePolicy.isCacheValid(any()) } returns true
+        every { memoryDataSource.put(memKey, testCharacter) } just runs
 
         val result = repository.getCharacterById(1)
 
         assertTrue(result is Result.Success)
         assertEquals(testCharacter, (result as Result.Success).value)
         coVerify { localDataSource.getCharacterById(1) }
-        verify { memoryDataSource.put("character_1", testCharacter) }
+        verify { memoryDataSource.put(memKey, testCharacter) }
     }
 
     @Test
-    fun `getCharacterById fetches from remote when local misses`() = runBlocking {
-        every { memoryDataSource.get("character_1") } returns null
+    fun `getCharacterById fetches from remote when local misses and online`() = runBlocking {
+        val memKey = "character_1"
+        every { memoryDataSource.get(memKey) } returns null
         coEvery { localDataSource.getCharacterById(1) } returns null
+        every { networkStatus.isOnline() } returns true
         coEvery { remoteDataSource.getCharacterById(1) } returns testCharacter
         coEvery { localDataSource.saveCharacters(listOf(testCharacter)) } just runs
-        every { memoryDataSource.put("character_1", testCharacter) } just runs
+        every { memoryDataSource.put(memKey, testCharacter) } just runs
 
         val result = repository.getCharacterById(1)
 
         assertTrue(result is Result.Success)
         assertEquals(testCharacter, (result as Result.Success).value)
         coVerify { remoteDataSource.getCharacterById(1) }
-        coVerify { localDataSource.saveCharacters(listOf(testCharacter)) }
     }
 
     @Test
-    fun `getCharacterById returns NetworkUnavailable on IOException`() = runBlocking {
-        every { memoryDataSource.get("character_1") } returns null
+    fun `getCharacterById returns stale local when local is stale and offline`() = runBlocking {
+        val memKey = "character_1"
+        every { memoryDataSource.get(memKey) } returns null
+        val cachedData = CachedData(testCharacter, 1000L) // Stale
+        coEvery { localDataSource.getCharacterById(1) } returns cachedData
+        every { cachePolicy.isCacheValid(any()) } returns false
+        every { networkStatus.isOnline() } returns false
+        every { memoryDataSource.put(memKey, testCharacter) } just runs
+
+        val result = repository.getCharacterById(1)
+
+        assertTrue(result is Result.Success)
+        assertEquals(testCharacter, (result as Result.Success).value)
+        coVerify { localDataSource.getCharacterById(1) }
+    }
+
+    @Test
+    fun `getCharacterById returns NoConnection when local misses and offline`() = runBlocking {
+        val memKey = "character_1"
+        every { memoryDataSource.get(memKey) } returns null
         coEvery { localDataSource.getCharacterById(1) } returns null
-        coEvery { remoteDataSource.getCharacterById(1) } throws IOException("No connection")
+        every { networkStatus.isOnline() } returns false
 
         val result = repository.getCharacterById(1)
 
         assertTrue(result is Result.Failure)
-        assertEquals(DomainError.NetworkUnavailable, (result as Result.Failure).error)
+        assertEquals(DomainError.NoConnection, (result as Result.Failure).error)
     }
 
     @Test

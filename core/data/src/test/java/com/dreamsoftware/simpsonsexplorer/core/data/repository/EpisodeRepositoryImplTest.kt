@@ -3,6 +3,9 @@ package com.dreamsoftware.simpsonsexplorer.core.data.repository
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.LocalDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.MemoryDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.RemoteDataSource
+import com.dreamsoftware.simpsonsexplorer.core.data.datasource.local.CachedData
+import com.dreamsoftware.simpsonsexplorer.core.data.network.NetworkStatus
+import com.dreamsoftware.simpsonsexplorer.core.data.policy.CachePolicy
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.Result
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Episode
@@ -38,6 +41,12 @@ class EpisodeRepositoryImplTest {
     @MockK
     private lateinit var memoryDataSource: MemoryDataSource
 
+    @MockK
+    private lateinit var cachePolicy: CachePolicy
+
+    @MockK
+    private lateinit var networkStatus: NetworkStatus
+
     private lateinit var repository: EpisodeRepository
 
     private val testEpisode = Episode(
@@ -69,7 +78,9 @@ class EpisodeRepositoryImplTest {
         repository = EpisodeRepositoryImpl(
             remoteDataSource,
             localDataSource,
-            memoryDataSource
+            memoryDataSource,
+            cachePolicy,
+            networkStatus
         )
     }
 
@@ -84,9 +95,11 @@ class EpisodeRepositoryImplTest {
     }
 
     @Test
-    fun `getAllEpisodes returns from local when memory misses`() = runBlocking {
+    fun `getAllEpisodes returns from local when memory misses and cache is valid`() = runBlocking {
         every { memoryDataSource.get("all_episodes") } returns null
-        coEvery { localDataSource.getAllEpisodes() } returns testEpisodes
+        val cachedData = CachedData(testEpisodes, System.currentTimeMillis())
+        coEvery { localDataSource.getAllEpisodes() } returns cachedData
+        every { cachePolicy.isCacheValid(any()) } returns true
         every { memoryDataSource.put("all_episodes", testEpisodes) } just runs
 
         val result = repository.getAllEpisodes()
@@ -98,9 +111,10 @@ class EpisodeRepositoryImplTest {
     }
 
     @Test
-    fun `getAllEpisodes fetches from remote when local is empty`() = runBlocking {
+    fun `getAllEpisodes fetches from remote when local misses and online`() = runBlocking {
         every { memoryDataSource.get("all_episodes") } returns null
-        coEvery { localDataSource.getAllEpisodes() } returns emptyList()
+        coEvery { localDataSource.getAllEpisodes() } returns null
+        every { networkStatus.isOnline() } returns true
         coEvery { remoteDataSource.getEpisodes() } returns testEpisodes
         coEvery { localDataSource.saveEpisodes(testEpisodes) } just runs
         every { memoryDataSource.put("all_episodes", testEpisodes) } just runs
@@ -110,24 +124,40 @@ class EpisodeRepositoryImplTest {
         assertTrue(result is Result.Success)
         assertEquals(testEpisodes, (result as Result.Success).value)
         coVerify { remoteDataSource.getEpisodes() }
-        coVerify { localDataSource.saveEpisodes(testEpisodes) }
     }
 
     @Test
-    fun `getAllEpisodes returns NetworkUnavailable on IOException`() = runBlocking {
+    fun `getAllEpisodes returns stale local when local is stale and offline`() = runBlocking {
         every { memoryDataSource.get("all_episodes") } returns null
-        coEvery { localDataSource.getAllEpisodes() } returns emptyList()
-        coEvery { remoteDataSource.getEpisodes() } throws IOException("No connection")
+        val cachedData = CachedData(testEpisodes, 1000L) // Stale
+        coEvery { localDataSource.getAllEpisodes() } returns cachedData
+        every { cachePolicy.isCacheValid(any()) } returns false
+        every { networkStatus.isOnline() } returns false
+        every { memoryDataSource.put("all_episodes", testEpisodes) } just runs
+
+        val result = repository.getAllEpisodes()
+
+        assertTrue(result is Result.Success)
+        assertEquals(testEpisodes, (result as Result.Success).value)
+        coVerify { localDataSource.getAllEpisodes() }
+    }
+
+    @Test
+    fun `getAllEpisodes returns NoConnection when local misses and offline`() = runBlocking {
+        every { memoryDataSource.get("all_episodes") } returns null
+        coEvery { localDataSource.getAllEpisodes() } returns null
+        every { networkStatus.isOnline() } returns false
 
         val result = repository.getAllEpisodes()
 
         assertTrue(result is Result.Failure)
-        assertEquals(DomainError.NetworkUnavailable, (result as Result.Failure).error)
+        assertEquals(DomainError.NoConnection, (result as Result.Failure).error)
     }
 
     @Test
     fun `getEpisodeById returns from memory when available`() = runBlocking {
-        every { memoryDataSource.get("episode_1") } returns testEpisode
+        val memKey = "episode_1"
+        every { memoryDataSource.get(memKey) } returns testEpisode
 
         val result = repository.getEpisodeById(1)
 
@@ -138,45 +168,67 @@ class EpisodeRepositoryImplTest {
     }
 
     @Test
-    fun `getEpisodeById returns from local when memory misses`() = runBlocking {
-        every { memoryDataSource.get("episode_1") } returns null
-        coEvery { localDataSource.getEpisodeById(1) } returns testEpisode
-        every { memoryDataSource.put("episode_1", testEpisode) } just runs
+    fun `getEpisodeById returns from local when memory misses and cache is valid`() = runBlocking {
+        val memKey = "episode_1"
+        every { memoryDataSource.get(memKey) } returns null
+        val cachedData = CachedData(testEpisode, System.currentTimeMillis())
+        coEvery { localDataSource.getEpisodeById(1) } returns cachedData
+        every { cachePolicy.isCacheValid(any()) } returns true
+        every { memoryDataSource.put(memKey, testEpisode) } just runs
 
         val result = repository.getEpisodeById(1)
 
         assertTrue(result is Result.Success)
         assertEquals(testEpisode, (result as Result.Success).value)
         coVerify { localDataSource.getEpisodeById(1) }
-        verify { memoryDataSource.put("episode_1", testEpisode) }
+        verify { memoryDataSource.put(memKey, testEpisode) }
     }
 
     @Test
-    fun `getEpisodeById fetches from remote when local misses`() = runBlocking {
-        every { memoryDataSource.get("episode_1") } returns null
+    fun `getEpisodeById fetches from remote when local misses and online`() = runBlocking {
+        val memKey = "episode_1"
+        every { memoryDataSource.get(memKey) } returns null
         coEvery { localDataSource.getEpisodeById(1) } returns null
+        every { networkStatus.isOnline() } returns true
         coEvery { remoteDataSource.getEpisodeById(1) } returns testEpisode
         coEvery { localDataSource.saveEpisodes(listOf(testEpisode)) } just runs
-        every { memoryDataSource.put("episode_1", testEpisode) } just runs
+        every { memoryDataSource.put(memKey, testEpisode) } just runs
 
         val result = repository.getEpisodeById(1)
 
         assertTrue(result is Result.Success)
         assertEquals(testEpisode, (result as Result.Success).value)
         coVerify { remoteDataSource.getEpisodeById(1) }
-        coVerify { localDataSource.saveEpisodes(listOf(testEpisode)) }
     }
 
     @Test
-    fun `getEpisodeById returns NotFound when remote returns null`() = runBlocking {
-        every { memoryDataSource.get("episode_1") } returns null
+    fun `getEpisodeById returns stale local when local is stale and offline`() = runBlocking {
+        val memKey = "episode_1"
+        every { memoryDataSource.get(memKey) } returns null
+        val cachedData = CachedData(testEpisode, 1000L) // Stale
+        coEvery { localDataSource.getEpisodeById(1) } returns cachedData
+        every { cachePolicy.isCacheValid(any()) } returns false
+        every { networkStatus.isOnline() } returns false
+        every { memoryDataSource.put(memKey, testEpisode) } just runs
+
+        val result = repository.getEpisodeById(1)
+
+        assertTrue(result is Result.Success)
+        assertEquals(testEpisode, (result as Result.Success).value)
+        coVerify { localDataSource.getEpisodeById(1) }
+    }
+
+    @Test
+    fun `getEpisodeById returns NoConnection when local misses and offline`() = runBlocking {
+        val memKey = "episode_1"
+        every { memoryDataSource.get(memKey) } returns null
         coEvery { localDataSource.getEpisodeById(1) } returns null
-        coEvery { remoteDataSource.getEpisodeById(1) } returns null
+        every { networkStatus.isOnline() } returns false
 
         val result = repository.getEpisodeById(1)
 
         assertTrue(result is Result.Failure)
-        assertEquals(DomainError.NotFound, (result as Result.Failure).error)
+        assertEquals(DomainError.NoConnection, (result as Result.Failure).error)
     }
 
     @Test

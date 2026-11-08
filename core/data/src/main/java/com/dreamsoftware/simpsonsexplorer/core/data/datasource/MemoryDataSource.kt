@@ -7,6 +7,9 @@ import com.dreamsoftware.simpsonsexplorer.core.domain.model.Episode
  * In-memory DataSource for temporary caching
  */
 interface MemoryDataSource {
+    fun get(key: String): Any?
+    fun put(key: String, value: Any)
+
     fun getCharacters(key: String): List<Character>?
     fun putCharacters(key: String, characters: List<Character>)
     fun getCharacter(id: Int): Character?
