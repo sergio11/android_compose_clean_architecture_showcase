@@ -11,6 +11,7 @@ import com.dreamsoftware.simpsonsexplorer.core.ui.screens.character.detail.Chara
 import com.dreamsoftware.simpsonsexplorer.core.ui.screens.character.favorites.FavoritesScreen
 import com.dreamsoftware.simpsonsexplorer.core.ui.screens.character.list.CharacterListScreen
 import com.dreamsoftware.simpsonsexplorer.core.ui.screens.character.search.SearchScreen
+import com.dreamsoftware.simpsonsexplorer.core.ui.screens.episode.detail.EpisodeDetailScreen
 import com.dreamsoftware.simpsonsexplorer.core.ui.screens.episode.list.EpisodeListScreen
 
 /**
@@ -74,9 +75,10 @@ fun <T : Any> SimpsonsNavGraph(
                     }
 
                     is SimpsonDestination.EpisodeDetail -> {
-                        Text(
-                            text = "Episode detail #${destination.episodeId}",
-                            modifier = Modifier.fillMaxSize()
+                        EpisodeDetailScreen(
+                            onNavigateBack = {
+                                if (backstack.size > 1) backstack.removeAt(backstack.size - 1)
+                            }
                         )
                     }
                 }

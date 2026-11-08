@@ -1,5 +1,6 @@
 package com.dreamsoftware.simpsonsexplorer.core.ui.screens.character.detail
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -7,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberAsyncImagePainter
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -23,8 +25,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.ContentScale
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.Dimens
@@ -113,6 +119,10 @@ fun CharacterDetailScreenContent(
                 modifier = Modifier.padding(paddingValues)
             )
             else -> {
+                val painter = rememberAsyncImagePainter(
+                    model = state.character?.imageUrl ?: "",
+                    builder = { placeholder = painterResource(id = R.drawable.ic_placeholder) }
+                )
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -122,6 +132,17 @@ fun CharacterDetailScreenContent(
                     verticalArrangement = Arrangement.spacedBy(Dimens.spacing_md)
                 ) {
                     state.character?.let { character ->
+                        Image(
+                            painter = painter,
+                            contentDescription = stringResource(R.string.cd_character_image),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(200.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                                .align(Alignment.CenterHorizontally),
+                            contentScale = ContentScale.Fit
+                        )
+                        Spacer(modifier = Modifier.height(Dimens.spacing_md))
                         DetailSection(title = stringResource(R.string.status), content = character.status)
                         DetailSection(title = stringResource(R.string.occupation), content = character.occupation)
                         DetailSection(title = stringResource(R.string.gender), content = character.gender)

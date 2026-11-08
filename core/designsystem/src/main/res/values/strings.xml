@@ -27,6 +27,9 @@
     <!-- Episodes -->
     <string name="episodes_title">Episodes</string>
     <string name="no_episodes_found">No episodes found</string>
+    <string name="episode_detail_title">Episode Details</string>
+    <string name="air_date">Air date</string>
+    <string name="characters">Characters</string>
 
     <!-- Favorites -->
     <string name="favorites_title">Favorites</string>

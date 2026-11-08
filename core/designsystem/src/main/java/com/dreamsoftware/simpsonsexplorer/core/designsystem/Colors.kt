@@ -3,70 +3,70 @@ package com.dreamsoftware.simpsonsexplorer.core.designsystem
 import androidx.compose.ui.graphics.Color
 
 object SimpsonsColors {
-    // Primary - Green (Simpsons grass green)
-    val Primary = Color(0xFF4CAF50)
-    val OnPrimary = Color(0xFFFFFFFF)
-    val PrimaryContainer = Color(0xFFC8E6C9)
-    val OnPrimaryContainer = Color(0xFF1B5E20)
+    // Primary - Simpsons yellow (Homer / Bart skin)
+    val Primary = Color(0xFFFFD54F)
+    val OnPrimary = Color(0xFF3E2723)
+    val PrimaryContainer = Color(0xFFFFF176)
+    val OnPrimaryContainer = Color(0xFF3E2723)
 
-    // Secondary - Yellow (Homer's donut/butter)
-    val Secondary = Color(0xFFFFEB3B)
-    val OnSecondary = Color(0xFF000000)
-    val SecondaryContainer = Color(0xFFFFF9C4)
-    val OnSecondaryContainer = Color(0xFFF57F17)
+    // Secondary - Springfield blue (sky / buildings)
+    val Secondary = Color(0xFF0077BE)
+    val OnSecondary = Color(0xFFFFFFFF)
+    val SecondaryContainer = Color(0xFF4DA6FF)
+    val OnSecondaryContainer = Color(0xFF003C5F)
 
-    // Tertiary - Orange
-    val Tertiary = Color(0xFFFF9800)
-    val OnTertiary = Color(0xFF000000)
-    val TertiaryContainer = Color(0xFFFFE0B2)
-    val OnTertiaryContainer = Color(0xFFE65100)
+    // Tertiary - Simpsons red (Maggie's bow / Lisa's dress)
+    val Tertiary = Color(0xFFE11D48)
+    val OnTertiary = Color(0xFFFFFFFF)
+    val TertiaryContainer = Color(0xFFFFABBA)
+    val OnTertiaryContainer = Color(0xFF83001E)
 
-    // Error
-    val Error = Color(0xFFB00020)
+    // Error - Duff red
+    val Error = Color(0xFFC62828)
     val OnError = Color(0xFFFFFFFF)
     val ErrorContainer = Color(0xFFFDE7E9)
     val OnErrorContainer = Color(0xFF5F1412)
 
     // Background & Surface - Light
     val Background = Color(0xFFFFFBFE)
-    val OnBackground = Color(0xFF1C1B1F)
+    val OnBackground = Color(0xFF212121)
     val Surface = Color(0xFFFFFBFE)
-    val OnSurface = Color(0xFF1C1B1F)
-    val SurfaceVariant = Color(0xFFE7E0EC)
-    val OnSurfaceVariant = Color(0xFF49454F)
+    val OnSurface = Color(0xFF212121)
+    val SurfaceVariant = Color(0xFFF5F5F5)
+    val OnSurfaceVariant = Color(0xFF616161)
 
     // Outline
-    val Outline = Color(0xFF79747E)
-    val OutlineVariant = Color(0xFFCAC4D0)
+    val Outline = Color(0xFF9E9E9E)
+    val OutlineVariant = Color(0xFFE0E0E0)
 
     // Dark Theme Colors
-    val PrimaryDark = Color(0xFF81C784)
-    val OnPrimaryDark = Color(0xFF1B5E20)
-    val PrimaryContainerDark = Color(0xFF2E7D32)
-    val OnPrimaryContainerDark = Color(0xFFC8E6C9)
+    val PrimaryDark = Color(0xFFFFD54F)
+    val OnPrimaryDark = Color(0xFF3E2723)
+    val PrimaryContainerDark = Color(0xFFB26A00)
+    val OnPrimaryContainerDark = Color(0xFFFFF176)
 
-    val SecondaryDark = Color(0xFFFFF176)
-    val OnSecondaryDark = Color(0xFF3E2723)
-    val SecondaryContainerDark = Color(0xFFFDD835)
-    val OnSecondaryContainerDark = Color(0xFFFFF9C4)
+    val SecondaryDark = Color(0xFF4DA6FF)
+    val OnSecondaryDark = Color(0xFF001A2E)
+    val SecondaryContainerDark = Color(0xFF004A70)
+    val OnSecondaryContainerDark = Color(0xFF8CC9FF)
 
-    val TertiaryDark = Color(0xFFFFB74D)
-    val OnTertiaryDark = Color(0xFF3E2723)
-    val TertiaryContainerDark = Color(0xFFFF9800)
-    val OnTertiaryContainerDark = Color(0xFFFFE0B2)
+    val TertiaryDark = Color(0xFFFFABBA)
+    val OnTertiaryDark = Color(0xFF5F0013)
+    val TertiaryContainerDark = Color(0xFF83001E)
+    val OnTertiaryContainerDark = Color(0xFFFFABBA)
 
-    val ErrorDark = Color(0xFFCF6679)
+    val ErrorDark = Color(0xFFEF5350)
     val OnErrorDark = Color(0xFF000000)
     val ErrorContainerDark = Color(0xFF8C1D18)
     val OnErrorContainerDark = Color(0xFFFDE7E9)
 
-    val BackgroundDark = Color(0xFF1C1B1F)
+    val BackgroundDark = Color(0xFF212121)
     val OnBackgroundDark = Color(0xFFE6E1E5)
-    val SurfaceDark = Color(0xFF1C1B1F)
+    val SurfaceDark = Color(0xFF212121)
     val OnSurfaceDark = Color(0xFFE6E1E5)
-    val SurfaceVariantDark = Color(0xFF49454F)
-    val OnSurfaceVariantDark = Color(0xFFCAC4D0)
+    val SurfaceVariantDark = Color(0xFF373737)
+    val OnSurfaceVariantDark = Color(0xFFBDBDBD)
 
-    val OutlineDark = Color(0xFF938F99)
-    val OutlineVariantDark = Color(0xFF49454F)
+    val OutlineDark = Color(0xFF616161)
+    val OutlineVariantDark = Color(0xFF373737)
 }

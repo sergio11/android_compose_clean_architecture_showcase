@@ -22,3 +22,17 @@ class GetEpisodesUseCase @Inject constructor(
         return episodeRepository.getAllEpisodes()
     }
 }
+
+/**
+ * UseCase to retrieve a single episode by ID.
+ * Invoked with: useCase(id, onSuccess, onFailure)
+ */
+class GetEpisodeDetailUseCase @Inject constructor(
+    private val episodeRepository: EpisodeRepository,
+    @IoDispatcher override val dispatcher: CoroutineDispatcher
+) : BaseUseCase<Int, Episode>() {
+
+    override suspend fun execute(params: Int): Result<Episode, DomainError> {
+        return episodeRepository.getEpisodeById(params)
+    }
+}
