@@ -1,6 +1,7 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
+    kotlin("kapt")
 }
 
 android {
@@ -27,6 +28,7 @@ dependencies {
     implementation(project(":infra:cache"))
 
     implementation(libs.hilt.android)
+    kapt(libs.hilt.compiler)
     implementation(libs.kotlinx.coroutines.core)
 
     // Testing

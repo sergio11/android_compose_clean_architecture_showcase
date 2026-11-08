@@ -1,10 +1,12 @@
 package com.dreamsoftware.simpsonsexplorer.core.ui.navigation
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
 import androidx.navigation3.NavDisplay
 import androidx.navigation3.NavEntry
+import com.dreamsoftware.simpsonsexplorer.core.navigation.SimpsonDestination
 import com.dreamsoftware.simpsonsexplorer.core.ui.screens.character.detail.CharacterDetailScreen
 import com.dreamsoftware.simpsonsexplorer.core.ui.screens.character.favorites.FavoritesScreen
 import com.dreamsoftware.simpsonsexplorer.core.ui.screens.character.list.CharacterListScreen
@@ -68,6 +70,13 @@ fun <T : Any> SimpsonsNavGraph(
                             onNavigateToDetail = { characterId ->
                                 (backstack as SnapshotStateList<SimpsonDestination>).add(SimpsonDestination.CharacterDetail(characterId))
                             }
+                        )
+                    }
+
+                    is SimpsonDestination.EpisodeDetail -> {
+                        Text(
+                            text = "Episode detail #${destination.episodeId}",
+                            modifier = Modifier.fillMaxSize()
                         )
                     }
                 }

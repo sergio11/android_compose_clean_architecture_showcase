@@ -2,7 +2,8 @@ package com.dreamsoftware.simpsonsexplorer.core.ui.screens.character.favorites
 
 import androidx.lifecycle.viewModelScope
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
-import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.GetCharactersUseCase
+import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.GetFavoritesUseCase
+import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.ToggleFavoriteParams
 import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.ToggleFavoriteUseCase
 import com.dreamsoftware.simpsonsexplorer.core.ui.di.FavoritesErrorMapper
 import com.dreamsoftware.simpsonsexplorer.core.ui.mvi.MviViewModel
@@ -16,7 +17,7 @@ import javax.inject.Inject
  */
 @HiltViewModel
 class FavoritesViewModel @Inject constructor(
-    private val getCharactersUseCase: GetCharactersUseCase,
+    private val getFavoritesUseCase: GetFavoritesUseCase,
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
     @FavoritesErrorMapper private val errorMessageMapper: IErrorMessageMapper<DomainError>
 ) : MviViewModel<FavoritesState, FavoritesEvent, FavoritesEffect>(
@@ -41,10 +42,9 @@ class FavoritesViewModel @Inject constructor(
         viewModelScope.launch {
             updateState { copy(isLoading = true, error = null) }
 
-            getCharactersUseCase(
+            getFavoritesUseCase(
                 params = Unit,
-                onSuccess = { characters ->
-                    val favorites = characters.filter { /* TODO: Filter by favorite status */ false }
+                onSuccess = { favorites ->
                     updateState {
                         copy(isLoading = false, favorites = favorites, error = null)
                     }

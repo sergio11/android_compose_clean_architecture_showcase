@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.hilt.android) apply false
     alias(libs.plugins.detekt) apply true
+    alias(libs.plugins.roborazzi) apply false
 }
 
 detekt {

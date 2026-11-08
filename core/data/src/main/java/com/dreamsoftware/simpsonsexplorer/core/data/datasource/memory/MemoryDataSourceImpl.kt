@@ -19,7 +19,14 @@ class MemoryDataSourceImpl @Inject constructor(
         private const val EPISODE_KEY_PREFIX = "episode_"
     }
 
+    override fun get(key: String): Any? = cache.get(key)
+
+    override fun put(key: String, value: Any) {
+        cache.put(key, value)
+    }
+
     override fun getCharacters(key: String): List<Character>? {
+        @Suppress("UNCHECKED_CAST")
         return cache.get("$CHARACTERS_KEY_PREFIX$key") as? List<Character>
     }
 
@@ -36,6 +43,7 @@ class MemoryDataSourceImpl @Inject constructor(
     }
 
     override fun getEpisodes(key: String): List<Episode>? {
+        @Suppress("UNCHECKED_CAST")
         return cache.get("$EPISODES_KEY_PREFIX$key") as? List<Episode>
     }
 

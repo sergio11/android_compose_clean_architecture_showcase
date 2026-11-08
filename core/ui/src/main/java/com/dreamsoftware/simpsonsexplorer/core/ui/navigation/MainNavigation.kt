@@ -20,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.R
+import com.dreamsoftware.simpsonsexplorer.core.navigation.SimpsonDestination
 
 /**
  * Bottom navigation item model.
