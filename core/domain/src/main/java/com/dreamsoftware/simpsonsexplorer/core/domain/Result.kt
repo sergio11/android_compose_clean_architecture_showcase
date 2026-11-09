@@ -24,6 +24,20 @@ sealed class Result<out T, out E> {
         is Success -> Success(onSuccess(value))
         is Failure -> Failure(onFailure(error))
     }
+
+    inline fun onSuccess(action: (T) -> Unit): Result<T, E> {
+        if (this is Success) action(value)
+        return this
+    }
+
+    inline fun onFailure(action: (E) -> Unit): Result<T, E> {
+        if (this is Failure) action(error)
+        return this
+    }
+
+    fun getOrNull(): T? = (this as? Success)?.value
+
+    fun errorOrNull(): E? = (this as? Failure)?.error
 }
 
 inline fun <T, E, R> Result<T, E>.flatMap(transform: (T) -> Result<R, E>): Result<R, E> =

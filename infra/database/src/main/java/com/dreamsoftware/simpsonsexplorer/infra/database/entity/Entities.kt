@@ -10,8 +10,9 @@ data class CharacterEntity(
     val status: String,
     val occupation: String,
     val gender: String,
-    val origin: String,
-    val imageUrl: String,
+    val age: Int? = null,
+    val imageUrl: String = "",
+    val phrases: String = "",
     val isFavorite: Boolean = false,
     val lastUpdated: Long = 0
 )
@@ -24,5 +25,6 @@ data class EpisodeEntity(
     val season: Int,
     val episodeNumber: Int,
     val airDate: String,
+    val imageUrl: String = "",
     val lastUpdated: Long = 0
 )

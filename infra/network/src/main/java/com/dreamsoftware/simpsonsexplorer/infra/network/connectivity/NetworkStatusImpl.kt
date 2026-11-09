@@ -1,9 +1,9 @@
-package com.dreamsoftware.simpsonsexplorer.infra.network.connectivity
+﻿package com.dreamsoftware.simpsonsexplorer.infra.network.connectivity
 
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
-import com.dreamsoftware.simpsonsexplorer.core.data.network.NetworkStatus
+import com.dreamsoftware.simpsonsexplorer.core.domain.network.NetworkStatus
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton

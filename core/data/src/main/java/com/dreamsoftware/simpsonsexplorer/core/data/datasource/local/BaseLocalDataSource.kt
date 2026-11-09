@@ -6,6 +6,7 @@ import com.dreamsoftware.simpsonsexplorer.core.data.exception.CacheException
 import com.dreamsoftware.simpsonsexplorer.core.data.exception.DataLayerException
 import com.dreamsoftware.simpsonsexplorer.core.data.exception.DatabaseConstraintException
 import com.dreamsoftware.simpsonsexplorer.core.data.exception.DatabaseException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 
@@ -33,12 +34,12 @@ abstract class BaseLocalDataSource(
      */
     protected suspend fun <T> executeDatabaseCall(
         block: suspend () -> T
-    ): T = withContext(dispatcher) {
-        try {
-            block()
-        } catch (e: Exception) {
-            throw translateToTechnicalException(e)
-        }
+    ): T = try {
+        withContext(dispatcher) { block() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        throw translateToTechnicalException(e)
     }
 
     /**

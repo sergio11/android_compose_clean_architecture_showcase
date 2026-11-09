@@ -1,16 +1,22 @@
 package com.dreamsoftware.simpsonsexplorer.core.domain.model
 
+/**
+ * Character of The Simpsons universe.
+ */
 data class Character(
     val id: Int,
     val name: String,
     val status: String,
     val occupation: String,
     val gender: String,
-    val origin: String,
-    val imageUrl: String,
-    val episodes: List<String> = emptyList()
+    val age: Int? = null,
+    val imageUrl: String = "",
+    val phrases: List<String> = emptyList()
 )
 
+/**
+ * Episode of The Simpsons universe.
+ */
 data class Episode(
     val id: Int,
     val name: String,
@@ -18,5 +24,5 @@ data class Episode(
     val season: Int,
     val episodeNumber: Int,
     val airDate: String,
-    val characters: List<String> = emptyList()
+    val imageUrl: String = ""
 )

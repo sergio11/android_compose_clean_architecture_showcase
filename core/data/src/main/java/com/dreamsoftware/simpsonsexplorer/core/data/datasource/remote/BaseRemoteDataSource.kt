@@ -1,6 +1,7 @@
 package com.dreamsoftware.simpsonsexplorer.core.data.datasource.remote
 
 import com.dreamsoftware.simpsonsexplorer.core.data.exception.*
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
 import retrofit2.HttpException as RetrofitHttpException
@@ -34,12 +35,12 @@ abstract class BaseRemoteDataSource(
      */
     protected suspend fun <T> executeRemoteCall(
         block: suspend () -> T
-    ): T = withContext(dispatcher) {
-        try {
-            block()
-        } catch (e: Exception) {
-            throw translateToTechnicalException(e)
-        }
+    ): T = try {
+        withContext(dispatcher) { block() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        throw translateToTechnicalException(e)
     }
 
     /**
@@ -56,12 +57,12 @@ abstract class BaseRemoteDataSource(
      */
     protected suspend fun <T> executeRemoteCallOrThrow(
         block: suspend () -> T?
-    ): T = withContext(dispatcher) {
-        try {
-            block() ?: throw NotFoundException("Resource not found")
-        } catch (e: Exception) {
-            throw translateToTechnicalException(e)
-        }
+    ): T = try {
+        withContext(dispatcher) { block() ?: throw NotFoundException("Resource not found") }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        throw translateToTechnicalException(e)
     }
 
     /**

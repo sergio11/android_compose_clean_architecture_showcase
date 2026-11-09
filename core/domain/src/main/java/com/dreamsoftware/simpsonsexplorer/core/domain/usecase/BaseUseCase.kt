@@ -1,4 +1,4 @@
-package com.dreamsoftware.simpsonsexplorer.core.domain.usecase
+﻿package com.dreamsoftware.simpsonsexplorer.core.domain.usecase
 
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.Result
@@ -15,7 +15,7 @@ abstract class BaseUseCase<in Params, out T> {
 
     protected abstract val dispatcher: CoroutineDispatcher
 
-    protected abstract suspend fun execute(params: Params): Result<T, DomainError>
+    abstract suspend fun execute(params: Params): Result<T, DomainError>
 
     suspend operator fun invoke(
         params: Params,

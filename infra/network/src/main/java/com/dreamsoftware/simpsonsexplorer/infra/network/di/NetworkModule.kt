@@ -1,6 +1,6 @@
-package com.dreamsoftware.simpsonsexplorer.infra.network.di
+﻿package com.dreamsoftware.simpsonsexplorer.infra.network.di
 
-import com.dreamsoftware.simpsonsexplorer.core.data.network.NetworkStatus
+import com.dreamsoftware.simpsonsexplorer.core.domain.network.NetworkStatus
 import com.dreamsoftware.simpsonsexplorer.infra.network.SimpsonsApiService
 import com.dreamsoftware.simpsonsexplorer.infra.network.connectivity.NetworkStatusImpl
 import com.dreamsoftware.simpsonsexplorer.infra.network.interceptor.NetworkSimulationInterceptor
@@ -25,7 +25,7 @@ abstract class NetworkModule {
     abstract fun bindNetworkStatus(networkStatusImpl: NetworkStatusImpl): NetworkStatus
 
     companion object {
-        private const val BASE_URL = "https://simpsons-explorer-api.com/" // Placeholder for POC
+        private const val BASE_URL = "https://thesimpsonsapi.com/api/"
         private val json = Json { ignoreUnknownKeys = true }
 
         @Provides

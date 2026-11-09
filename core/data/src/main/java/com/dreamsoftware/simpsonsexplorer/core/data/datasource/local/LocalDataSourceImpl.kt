@@ -1,9 +1,10 @@
-package com.dreamsoftware.simpsonsexplorer.core.data.datasource.local
+﻿package com.dreamsoftware.simpsonsexplorer.core.data.datasource.local
 
+import com.dreamsoftware.simpsonsexplorer.core.data.datasource.CachedData
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.LocalDataSource
-import com.dreamsoftware.simpsonsexplorer.core.data.di.IoDispatcher
 import com.dreamsoftware.simpsonsexplorer.core.data.mapper.toDomain
 import com.dreamsoftware.simpsonsexplorer.core.data.mapper.toEntity
+import com.dreamsoftware.simpsonsexplorer.core.domain.di.IoDispatcher
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Character
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Episode
 import com.dreamsoftware.simpsonsexplorer.infra.database.dao.CharacterDao
@@ -11,8 +12,6 @@ import com.dreamsoftware.simpsonsexplorer.infra.database.dao.EpisodeDao
 import kotlinx.coroutines.CoroutineDispatcher
 import javax.inject.Inject
 import javax.inject.Singleton
-
-import com.dreamsoftware.simpsonsexplorer.core.data.datasource.CachedData
 
 /**
  * Implementation of LocalDataSource using BaseLocalDataSource for
@@ -46,7 +45,16 @@ class LocalDataSourceImpl @Inject constructor(
 
     override suspend fun saveCharacters(characters: List<Character>) = executeDatabaseCall {
         val currentTime = System.currentTimeMillis()
-        characterDao.insertCharacters(characters.map { it.toEntity().copy(lastUpdated = currentTime) })
+        // REPLACE would reset the favorite flag, so keep the local favorites.
+        val favoriteIds = characterDao.getFavoriteCharacters().map { it.id }.toSet()
+        characterDao.insertCharacters(
+            characters.map { character ->
+                character.toEntity().copy(
+                    isFavorite = character.id in favoriteIds,
+                    lastUpdated = currentTime
+                )
+            }
+        )
     }
 
     override suspend fun updateFavoriteStatus(id: Int, isFavorite: Boolean) = executeDatabaseCall {
@@ -77,6 +85,8 @@ class LocalDataSourceImpl @Inject constructor(
 
     override suspend fun saveEpisodes(episodes: List<Episode>) = executeDatabaseCall {
         val currentTime = System.currentTimeMillis()
-        episodeDao.insertEpisodes(episodes.map { it.toEntity().copy(lastUpdated = currentTime) })
+        episodeDao.insertEpisodes(
+            episodes.map { it.toEntity().copy(lastUpdated = currentTime) }
+        )
     }
 }
