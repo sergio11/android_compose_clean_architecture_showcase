@@ -15,7 +15,7 @@ This is a modern Android application for exploring The Simpsons universe, built 
 - **Hilt**: Dependency Injection
 - **Retrofit**: Networking
 - **Room**: Local Persistence
-- **Navigation 3**: Navigation
+- **Navigation Compose 2.8**: Navigation
 - **Roborazzi**: Screenshot Testing
 
 ## Requirements
@@ -28,32 +28,39 @@ This is a modern Android application for exploring The Simpsons universe, built 
 The host has no Android SDK. Use the provided Podman image that bundles the Android SDK + Gradle.
 
 ```bash
-# From the project root, run the build inside a Podman container
+# Build the debug APK inside the Android SDK container
 podman run --rm -it \
   -v "$(pwd):/app:z" \
+  -v simpson-gradle-cache:/root/.gradle \
   -w /app \
-  -e ANDROID_SDK_ROOT=/opt/android-sdk \
-  docker.io/androidsdk/android:latest \
-  ./gradlew assembleDebug
+  -e ANDROID_SDK_ROOT=/opt/android-sdk-linux \
+  -e ANDROID_HOME=/opt/android-sdk-linux \
+  localhost:5000/vgdiscovery-android-builder:android-sdk-35 \
+  sh ./gradlew :app:assembleDebug
 
-# Run unit tests
+# Run every unit test (domain, data, network and UI modules)
 podman run --rm -it \
   -v "$(pwd):/app:z" \
+  -v simpson-gradle-cache:/root/.gradle \
   -w /app \
-  -e ANDROID_SDK_ROOT=/opt/android-sdk \
-  docker.io/androidsdk/android:latest \
-  ./gradlew test
+  -e ANDROID_SDK_ROOT=/opt/android-sdk-linux \
+  -e ANDROID_HOME=/opt/android-sdk-linux \
+  localhost:5000/vgdiscovery-android-builder:android-sdk-35 \
+  sh ./gradlew testDebugUnitTest
 
 # Run static analysis (detekt)
 podman run --rm -it \
   -v "$(pwd):/app:z" \
+  -v simpson-gradle-cache:/root/.gradle \
   -w /app \
-  -e ANDROID_SDK_ROOT=/opt/android-sdk \
-  docker.io/androidsdk/android:latest \
-  ./gradlew detekt
+  -e ANDROID_SDK_ROOT=/opt/android-sdk-linux \
+  -e ANDROID_HOME=/opt/android-sdk-linux \
+  localhost:5000/vgdiscovery-android-builder:android-sdk-35 \
+  sh ./gradlew detekt
 ```
 
-> Replace `docker.io/androidsdk/android:latest` with the Android SDK image you have available in your Podman registry.
+> The image bundles JDK 21 and Android SDK 35. On Windows hosts the project is also
+> copied to a container-local volume before building to avoid slow bind-mount I/O.
 
 ## Getting Started (with Android Studio)
 1. Clone the repository.
