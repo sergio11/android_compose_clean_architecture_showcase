@@ -4,7 +4,7 @@ import com.dreamsoftware.simpsonsexplorer.core.domain.network.NetworkStatus
 import com.dreamsoftware.simpsonsexplorer.infra.network.SimpsonsApiService
 import com.dreamsoftware.simpsonsexplorer.infra.network.connectivity.NetworkStatusImpl
 import com.dreamsoftware.simpsonsexplorer.infra.network.interceptor.NetworkSimulationInterceptor
-import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
