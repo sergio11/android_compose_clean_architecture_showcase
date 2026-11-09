@@ -28,7 +28,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
-import coil.compose.AsyncImage
+import coil3.compose.AsyncImage
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.Dimens
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.R
 import com.dreamsoftware.simpsonsexplorer.core.ui.components.AppScaffold
