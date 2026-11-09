@@ -17,7 +17,7 @@ class ResultTest {
 
     @Test
     fun `map Failure should return same failure`() {
-        val result = Result.Failure(DomainError.NotFound)
+        val result: Result<Int, DomainError> = Result.Failure(DomainError.NotFound)
         val mapped = result.map { it * 2 }
         
         assertTrue(mapped is Result.Failure)

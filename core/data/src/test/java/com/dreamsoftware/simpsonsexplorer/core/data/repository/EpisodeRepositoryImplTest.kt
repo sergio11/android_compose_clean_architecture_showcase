@@ -3,8 +3,8 @@ package com.dreamsoftware.simpsonsexplorer.core.data.repository
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.LocalDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.MemoryDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.RemoteDataSource
-import com.dreamsoftware.simpsonsexplorer.core.data.datasource.local.CachedData
-import com.dreamsoftware.simpsonsexplorer.core.data.network.NetworkStatus
+import com.dreamsoftware.simpsonsexplorer.core.data.datasource.CachedData
+import com.dreamsoftware.simpsonsexplorer.core.domain.network.NetworkStatus
 import com.dreamsoftware.simpsonsexplorer.core.data.policy.CachePolicy
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.Result
@@ -56,7 +56,6 @@ class EpisodeRepositoryImplTest {
         season = 1,
         episodeNumber = 1,
         airDate = "1989-12-17",
-        characters = listOf("Homer Simpson", "Marge Simpson")
     )
 
     private val testEpisodes = listOf(
@@ -68,7 +67,6 @@ class EpisodeRepositoryImplTest {
             season = 1,
             episodeNumber = 2,
             airDate = "1990-01-14",
-            characters = listOf("Bart Simpson")
         )
     )
 
@@ -235,6 +233,7 @@ class EpisodeRepositoryImplTest {
     fun `getEpisodeById returns NetworkUnavailable on IOException`() = runBlocking {
         every { memoryDataSource.get("episode_1") } returns null
         coEvery { localDataSource.getEpisodeById(1) } returns null
+        every { networkStatus.isOnline() } returns true
         coEvery { remoteDataSource.getEpisodeById(1) } throws IOException("No connection")
 
         val result = repository.getEpisodeById(1)

@@ -3,6 +3,7 @@ package com.dreamsoftware.simpsonsexplorer.core.ui.screens.episode.list
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Episode
 import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.episode.GetEpisodesUseCase
+import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.episode.SyncEpisodesUseCase
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.IErrorMessageMapper
 import com.dreamsoftware.simpsonsexplorer.core.ui.utils.MainDispatcherRule
 import io.mockk.MockKAnnotations
@@ -29,6 +30,9 @@ class EpisodeListViewModelTest {
     private lateinit var getEpisodesUseCase: GetEpisodesUseCase
 
     @MockK
+    private lateinit var syncEpisodesUseCase: SyncEpisodesUseCase
+
+    @MockK
     private lateinit var errorMessageMapper: IErrorMessageMapper<DomainError>
 
     private lateinit var viewModel: EpisodeListViewModel
@@ -39,8 +43,7 @@ class EpisodeListViewModelTest {
         description = "Homer discovers he won't be getting a Christmas bonus.",
         season = 1,
         episodeNumber = 1,
-        airDate = "1989-12-17",
-        characters = listOf("Homer Simpson")
+        airDate = "1989-12-17"
     )
 
     @Before
@@ -48,6 +51,7 @@ class EpisodeListViewModelTest {
         MockKAnnotations.init(this)
         viewModel = EpisodeListViewModel(
             getEpisodesUseCase,
+            syncEpisodesUseCase,
             errorMessageMapper
         )
     }
@@ -56,13 +60,13 @@ class EpisodeListViewModelTest {
     fun `loadEpisodes success updates state with episodes`() = runTest {
         val episodes = listOf(testEpisode)
         val successSlot = slot<(List<Episode>) -> Unit>()
-        
-        coEvery { 
+
+        coEvery {
             getEpisodesUseCase(
                 params = Unit,
                 onSuccess = capture(successSlot),
                 onFailure = any()
-            ) 
+            )
         } answers {
             successSlot.captured(episodes)
         }
@@ -79,13 +83,13 @@ class EpisodeListViewModelTest {
         val error = DomainError.NetworkUnavailable
         val errorMessage = "Network Error"
         val failureSlot = slot<(DomainError) -> Unit>()
-        
-        coEvery { 
+
+        coEvery {
             getEpisodesUseCase(
                 params = Unit,
                 onSuccess = any(),
                 onFailure = capture(failureSlot)
-            ) 
+            )
         } answers {
             failureSlot.captured(error)
         }

@@ -1,22 +1,33 @@
 package com.dreamsoftware.simpsonsexplorer.core.data.repository
 
 import com.dreamsoftware.simpsonsexplorer.core.data.exception.NetworkUnavailableException
+import com.dreamsoftware.simpsonsexplorer.core.data.exception.NotFoundException
+import com.dreamsoftware.simpsonsexplorer.core.data.exception.ServerErrorException
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.Result
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.io.IOException
 
 /**
- * Tests for BaseRepository
- * Verifies ROP helper methods and exception handling
+ * Tests for BaseRepository helpers and technical exception mapping (ROP).
  */
 class BaseRepositoryTest {
 
     private lateinit var repository: TestRepository
 
-    private class TestRepository : BaseRepository()
+    private class TestRepository : BaseRepository() {
+        fun <T> successOf(value: T): Result<T, DomainError> = success(value)
+
+        fun <T> failureOf(error: DomainError): Result<T, DomainError> = failure(error)
+
+        suspend fun <T> local(block: suspend () -> T): Result<T, DomainError> = executeLocal(block)
+
+        suspend fun <T> remote(block: suspend () -> T): Result<T, DomainError> = executeRemote(block)
+    }
 
     @Before
     fun setUp() {
@@ -24,92 +35,74 @@ class BaseRepositoryTest {
     }
 
     @Test
-    fun `runCatchingDomainSuspend should return Success on successful execution`() {
-        // Given
-        val expectedResult = "test_value"
+    fun `success helper creates Success result`() {
+        val result = repository.successOf("test_value")
 
-        // When
-        val result = repository.runCatchingDomainSuspend {
-            expectedResult
-        }
-
-        // Then
         assertTrue(result is Result.Success)
-        assertEquals(expectedResult, (result as Result.Success).value)
+        assertEquals("test_value", (result as Result.Success).value)
     }
 
     @Test
-    fun `runCatchingDomainSuspend should return Failure on DataLayerException`() {
-        // When
-        val result = repository.runCatchingDomainSuspend {
-            throw NetworkUnavailableException("No network")
-        }
+    fun `failure helper creates Failure result`() {
+        val result = repository.failureOf<String>(DomainError.NotFound)
 
-        // Then
+        assertTrue(result is Result.Failure)
+        assertEquals(DomainError.NotFound, (result as Result.Failure).error)
+    }
+
+    @Test
+    fun `executeLocal returns Success on successful execution`() = runBlocking {
+        val result = repository.local { 42 }
+
+        assertTrue(result is Result.Success)
+        assertEquals(42, (result as Result.Success).value)
+    }
+
+    @Test
+    fun `executeLocal maps NetworkUnavailableException`() = runBlocking {
+        val result = repository.local<String> { throw NetworkUnavailableException("No network") }
+
         assertTrue(result is Result.Failure)
         assertEquals(DomainError.NetworkUnavailable, (result as Result.Failure).error)
     }
 
     @Test
-    fun `runSyncOperation should return Success on successful execution`() {
-        // Given
-        val expectedValue = 42
+    fun `executeRemote returns Success on successful execution`() = runBlocking {
+        val result = repository.remote { "remote_value" }
 
-        // When
-        val result = repository.runSyncOperation {
-            expectedValue
-        }
-
-        // Then
         assertTrue(result is Result.Success)
-        assertEquals(expectedValue, (result as Result.Success).value)
+        assertEquals("remote_value", (result as Result.Success).value)
     }
 
     @Test
-    fun `runSyncOperation should return Failure on DataLayerException`() {
-        // When
-        val result = repository.runSyncOperation {
-            throw NetworkUnavailableException("Sync failed")
-        }
+    fun `executeRemote maps NotFoundException to NotFound`() = runBlocking {
+        val result = repository.remote<String> { throw NotFoundException("Missing") }
 
-        // Then
+        assertTrue(result is Result.Failure)
+        assertEquals(DomainError.NotFound, (result as Result.Failure).error)
+    }
+
+    @Test
+    fun `executeRemote maps ServerErrorException to ServerError`() = runBlocking {
+        val result = repository.remote<String> { throw ServerErrorException("Boom", 500) }
+
+        assertTrue(result is Result.Failure)
+        assertEquals(DomainError.ServerError, (result as Result.Failure).error)
+    }
+
+    @Test
+    fun `executeRemote maps IOException to NetworkUnavailable`() = runBlocking {
+        val result = repository.remote<String> { throw IOException("No connection") }
+
         assertTrue(result is Result.Failure)
         assertEquals(DomainError.NetworkUnavailable, (result as Result.Failure).error)
     }
 
     @Test
-    fun `success helper should create Success result`() {
-        // Given
-        val value = "success_value"
+    fun `executeRemote maps unknown exception to Unknown`() = runBlocking {
+        val result = repository.remote<String> { throw IllegalStateException("Unexpected") }
 
-        // When
-        val result = repository.success(value)
-
-        // Then
-        assertTrue(result is Result.Success)
-        assertEquals(value, (result as Result.Success).value)
-    }
-
-    @Test
-    fun `failure helper should create Failure result`() {
-        // Given
-        val error = DomainError.NotFound
-
-        // When
-        val result = repository.failure<String>(error)
-
-        // Then
         assertTrue(result is Result.Failure)
-        assertEquals(error, (result as Result.Failure).error)
-    }
-
-    @Test
-    fun `successUnit should create Success with Unit value`() {
-        // When
-        val result = repository.successUnit()
-
-        // Then
-        assertTrue(result is Result.Success)
-        assertEquals(Unit, (result as Result.Success).value)
+        assertEquals(DomainError.Unknown, (result as Result.Failure).error)
     }
 }

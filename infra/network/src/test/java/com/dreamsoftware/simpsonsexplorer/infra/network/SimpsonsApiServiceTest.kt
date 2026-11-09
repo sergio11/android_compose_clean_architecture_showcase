@@ -36,28 +36,34 @@ class SimpsonsApiServiceTest {
     }
 
     @Test
-    fun `getCharacters returns list of characters from server`() = runTest {
+    fun `getCharacters returns paginated characters from server`() = runTest {
         val responseBody = """
-            [
-                {
-                    "id": 1,
-                    "name": "Homer Simpson",
-                    "status": "Alive",
-                    "occupation": "Safety Inspector",
-                    "gender": "Male",
-                    "origin": "Springfield",
-                    "imageUrl": "https://example.com/homer.png",
-                    "episodes": ["S01E01"]
-                }
-            ]
+            {
+                "count": 1,
+                "pages": 1,
+                "results": [
+                    {
+                        "id": 1,
+                        "name": "Homer Simpson",
+                        "status": "Alive",
+                        "occupation": "Safety Inspector",
+                        "gender": "Male",
+                        "age": 39,
+                        "portrait_path": "/character/1.webp",
+                        "description": "Homer Jay Simpson",
+                        "phrases": ["D'oh!"]
+                    }
+                ]
+            }
         """.trimIndent()
 
         mockWebServer.enqueue(MockResponse().setBody(responseBody).setResponseCode(200))
 
-        val characters = apiService.getCharacters()
+        val response = apiService.getCharacters()
 
-        assertEquals(1, characters.size)
-        assertEquals("Homer Simpson", characters[0].name)
+        assertEquals(1, response.results.size)
+        assertEquals("Homer Simpson", response.results[0].name)
+        assertEquals("/character/1.webp", response.results[0].portraitPath)
     }
 
     @Test
@@ -69,9 +75,10 @@ class SimpsonsApiServiceTest {
                 "status": "Alive",
                 "occupation": "Safety Inspector",
                 "gender": "Male",
-                "origin": "Springfield",
-                "imageUrl": "https://example.com/homer.png",
-                "episodes": ["S01E01"]
+                "age": 39,
+                "portrait_path": "/character/1.webp",
+                "description": "Homer Jay Simpson",
+                "phrases": ["D'oh!"]
             }
         """.trimIndent()
 
@@ -80,5 +87,6 @@ class SimpsonsApiServiceTest {
         val character = apiService.getCharacterById(1)
 
         assertEquals("Homer Simpson", character.name)
+        assertEquals(39, character.age)
     }
 }

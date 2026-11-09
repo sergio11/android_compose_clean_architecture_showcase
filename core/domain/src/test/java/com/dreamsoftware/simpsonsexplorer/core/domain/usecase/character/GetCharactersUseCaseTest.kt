@@ -34,9 +34,7 @@ class GetCharactersUseCaseTest {
         status = "Alive",
         occupation = "Safety Inspector",
         gender = "Male",
-        origin = "Springfield",
         imageUrl = "https://example.com/homer.png",
-        episodes = listOf("S01E01", "S01E02")
     )
 
     private val testCharacters = listOf(
@@ -47,9 +45,7 @@ class GetCharactersUseCaseTest {
             status = "Alive",
             occupation = "Housewife",
             gender = "Female",
-            origin = "Springfield",
             imageUrl = "https://example.com/marge.png",
-            episodes = listOf("S01E01")
         )
     )
 

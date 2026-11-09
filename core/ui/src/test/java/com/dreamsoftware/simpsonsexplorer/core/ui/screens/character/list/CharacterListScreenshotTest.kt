@@ -1,10 +1,10 @@
 package com.dreamsoftware.simpsonsexplorer.core.ui.screens.character.list
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
-import com.dreamsoftware.simpsonsexplorer.core.domain.model.Character
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.theme.SimpsonsExplorerTheme
-import com.github.takahirom.roborazzi.RoborazziRule
+import com.dreamsoftware.simpsonsexplorer.core.domain.model.Character
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.Rule
 import org.junit.Test
@@ -21,15 +21,6 @@ class CharacterListScreenshotTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
-    @get:Rule
-    val roborazziRule = RoborazziRule(
-        composeProvider = { composeTestRule },
-        captureRoot = composeTestRule.onRoot(),
-        options = RoborazziRule.Options(
-            outputDirectoryPath = "screenshots"
-        )
-    )
-
     private val testCharacters = listOf(
         Character(
             id = 1,
@@ -37,9 +28,7 @@ class CharacterListScreenshotTest {
             status = "Alive",
             occupation = "Safety Inspector",
             gender = "Male",
-            origin = "Springfield",
-            imageUrl = "",
-            episodes = emptyList()
+            imageUrl = ""
         )
     )
 
@@ -47,16 +36,17 @@ class CharacterListScreenshotTest {
     fun captureCharacterListSuccess() {
         composeTestRule.setContent {
             SimpsonsExplorerTheme {
-                CharacterListContent(
+                CharacterListScreenContent(
                     state = CharacterListState(characters = testCharacters),
-                    onCharacterClick = {},
                     onRefresh = {},
+                    onCharacterClick = {},
+                    onFavoriteClick = { _, _ -> },
                     onSearchClick = {},
-                    onFavoriteToggle = { _, _ -> }
+                    snackbarHostState = SnackbarHostState()
                 )
             }
         }
-        
+
         composeTestRule.onRoot().captureRoboImage("screenshots/character_list_success.png")
     }
 
@@ -64,16 +54,17 @@ class CharacterListScreenshotTest {
     fun captureCharacterListLoading() {
         composeTestRule.setContent {
             SimpsonsExplorerTheme {
-                CharacterListContent(
+                CharacterListScreenContent(
                     state = CharacterListState(isLoading = true),
-                    onCharacterClick = {},
                     onRefresh = {},
+                    onCharacterClick = {},
+                    onFavoriteClick = { _, _ -> },
                     onSearchClick = {},
-                    onFavoriteToggle = { _, _ -> }
+                    snackbarHostState = SnackbarHostState()
                 )
             }
         }
-        
+
         composeTestRule.onRoot().captureRoboImage("screenshots/character_list_loading.png")
     }
 }

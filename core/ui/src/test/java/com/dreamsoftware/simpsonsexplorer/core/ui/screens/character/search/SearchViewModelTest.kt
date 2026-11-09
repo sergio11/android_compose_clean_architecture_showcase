@@ -40,9 +40,7 @@ class SearchViewModelTest {
         status = "Alive",
         occupation = "Safety Inspector",
         gender = "Male",
-        origin = "Springfield",
         imageUrl = "https://example.com/homer.png",
-        episodes = listOf("S01E01")
     )
 
     @Before
@@ -55,7 +53,7 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun `updateQuery updates state and triggers search after debounce`() = runTest {
+    fun `updateQuery updates state and triggers search after debounce`() = runTest(mainDispatcherRule.testDispatcher) {
         val query = "Homer"
         val results = listOf(testCharacter)
         val successSlot = slot<(List<Character>) -> Unit>()

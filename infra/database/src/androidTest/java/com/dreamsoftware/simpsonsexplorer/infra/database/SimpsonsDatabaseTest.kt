@@ -47,9 +47,9 @@ class SimpsonsDatabaseTest {
             status = "Alive",
             occupation = "Safety Inspector",
             gender = "Male",
-            origin = "Springfield",
+            age = 39,
             imageUrl = "https://example.com/homer.png",
-            episodes = "S01E01,S01E02",
+            phrases = "D'oh!,Mmm...",
             isFavorite = false,
             lastUpdated = System.currentTimeMillis()
         )
@@ -66,9 +66,9 @@ class SimpsonsDatabaseTest {
             status = "Alive",
             occupation = "Safety Inspector",
             gender = "Male",
-            origin = "Springfield",
+            age = 39,
             imageUrl = "https://example.com/homer.png",
-            episodes = "S01E01",
+            phrases = "D'oh!",
             isFavorite = false,
             lastUpdated = System.currentTimeMillis()
         )

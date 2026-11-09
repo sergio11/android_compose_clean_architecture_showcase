@@ -3,14 +3,17 @@ package com.dreamsoftware.simpsonsexplorer.core.ui.screens.character.list
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Character
 import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.GetCharactersUseCase
+import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.GetFavoritesUseCase
+import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.SyncCharactersUseCase
 import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.ToggleFavoriteUseCase
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.IErrorMessageMapper
 import com.dreamsoftware.simpsonsexplorer.core.ui.utils.MainDispatcherRule
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
-import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
+import io.mockk.just
+import io.mockk.runs
 import io.mockk.slot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
@@ -31,6 +34,12 @@ class CharacterListViewModelTest {
     private lateinit var getCharactersUseCase: GetCharactersUseCase
 
     @MockK
+    private lateinit var getFavoritesUseCase: GetFavoritesUseCase
+
+    @MockK
+    private lateinit var syncCharactersUseCase: SyncCharactersUseCase
+
+    @MockK
     private lateinit var toggleFavoriteUseCase: ToggleFavoriteUseCase
 
     @MockK
@@ -44,9 +53,7 @@ class CharacterListViewModelTest {
         status = "Alive",
         occupation = "Safety Inspector",
         gender = "Male",
-        origin = "Springfield",
-        imageUrl = "https://example.com/homer.png",
-        episodes = listOf("S01E01")
+        imageUrl = "https://example.com/homer.png"
     )
 
     @Before
@@ -54,22 +61,25 @@ class CharacterListViewModelTest {
         MockKAnnotations.init(this)
         viewModel = CharacterListViewModel(
             getCharactersUseCase,
+            getFavoritesUseCase,
+            syncCharactersUseCase,
             toggleFavoriteUseCase,
             errorMessageMapper
         )
+        coEvery { getFavoritesUseCase(Unit, any(), any()) } just runs
     }
 
     @Test
     fun `loadCharacters success updates state with characters`() = runTest {
         val characters = listOf(testCharacter)
         val successSlot = slot<(List<Character>) -> Unit>()
-        
-        coEvery { 
+
+        coEvery {
             getCharactersUseCase(
                 params = Unit,
                 onSuccess = capture(successSlot),
                 onFailure = any()
-            ) 
+            )
         } answers {
             successSlot.captured(characters)
         }
@@ -86,13 +96,13 @@ class CharacterListViewModelTest {
         val error = DomainError.NetworkUnavailable
         val errorMessage = "Network Error"
         val failureSlot = slot<(DomainError) -> Unit>()
-        
-        coEvery { 
+
+        coEvery {
             getCharactersUseCase(
                 params = Unit,
                 onSuccess = any(),
                 onFailure = capture(failureSlot)
-            ) 
+            )
         } answers {
             failureSlot.captured(error)
         }
@@ -105,22 +115,41 @@ class CharacterListViewModelTest {
     }
 
     @Test
-    fun `toggleFavorite success updates favorites set`() = runTest {
-        // Initial state with characters loaded
+    fun `loadCharacters success loads favorite ids`() = runTest {
         val characters = listOf(testCharacter)
         val successSlot = slot<(List<Character>) -> Unit>()
-        coEvery { getCharactersUseCase(any(), capture(successSlot), any()) } answers { successSlot.captured(characters) }
+        coEvery { getCharactersUseCase(Unit, capture(successSlot), any()) } answers {
+            successSlot.captured(characters)
+        }
+
+        val favoritesSlot = slot<(List<Character>) -> Unit>()
+        coEvery { getFavoritesUseCase(Unit, capture(favoritesSlot), any()) } answers {
+            favoritesSlot.captured(characters)
+        }
+
         viewModel.processEvent(CharacterListEvent.LoadCharacters)
 
-        val toggleSuccessSlot = slot<() -> Unit>()
-        coEvery { 
+        assertEquals(setOf(1), viewModel.state.value.favoriteIds)
+    }
+
+    @Test
+    fun `toggleFavorite success updates favorites set`() = runTest {
+        val characters = listOf(testCharacter)
+        val successSlot = slot<(List<Character>) -> Unit>()
+        coEvery { getCharactersUseCase(Unit, capture(successSlot), any()) } answers {
+            successSlot.captured(characters)
+        }
+        viewModel.processEvent(CharacterListEvent.LoadCharacters)
+
+        val toggleSuccessSlot = slot<(Unit) -> Unit>()
+        coEvery {
             toggleFavoriteUseCase(
                 params = any(),
                 onSuccess = capture(toggleSuccessSlot),
                 onFailure = any()
-            ) 
+            )
         } answers {
-            toggleSuccessSlot.captured()
+            toggleSuccessSlot.captured(Unit)
         }
 
         viewModel.processEvent(CharacterListEvent.ToggleFavorite(1, false))

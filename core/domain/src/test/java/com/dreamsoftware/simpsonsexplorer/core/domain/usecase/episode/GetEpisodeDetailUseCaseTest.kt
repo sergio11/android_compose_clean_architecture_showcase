@@ -7,12 +7,15 @@ import com.dreamsoftware.simpsonsexplorer.core.domain.repository.EpisodeReposito
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
 import io.mockk.impl.annotations.MockK
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class GetEpisodeDetailUseCaseTest {
 
     @MockK
@@ -26,21 +29,18 @@ class GetEpisodeDetailUseCaseTest {
         description = "Homer discovers he won't be getting a Christmas bonus.",
         season = 1,
         episodeNumber = 1,
-        airDate = "1989-12-17",
-        characters = listOf("Homer Simpson")
+        airDate = "1989-12-17"
     )
 
     @Before
     fun setUp() {
         MockKAnnotations.init(this)
-        useCase = GetEpisodeDetailUseCase(episodeRepository)
+        useCase = GetEpisodeDetailUseCase(episodeRepository, Dispatchers.IO)
     }
 
     @Test
-    fun `execute returns success with episode`() = runBlocking {
-        coEvery {
-            episodeRepository.getEpisodeById(1) returns Result.Success(testEpisode)
-        }
+    fun `execute returns success with episode`() = runTest {
+        coEvery { episodeRepository.getEpisodeById(1) } returns Result.Success(testEpisode)
 
         val result = useCase.execute(1)
 
@@ -49,10 +49,8 @@ class GetEpisodeDetailUseCaseTest {
     }
 
     @Test
-    fun `execute returns not found when episode missing`() = runBlocking {
-        coEvery {
-            episodeRepository.getEpisodeById(999) returns Result.Failure(DomainError.NotFound)
-        }
+    fun `execute returns not found when episode missing`() = runTest {
+        coEvery { episodeRepository.getEpisodeById(999) } returns Result.Failure(DomainError.NotFound)
 
         val result = useCase.execute(999)
 

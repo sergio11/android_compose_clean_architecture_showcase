@@ -31,9 +31,7 @@ class GetCharacterDetailUseCaseTest {
         status = "Alive",
         occupation = "Safety Inspector",
         gender = "Male",
-        origin = "Springfield",
         imageUrl = "https://example.com/homer.png",
-        episodes = listOf("S01E01", "S01E02")
     )
 
     @Before

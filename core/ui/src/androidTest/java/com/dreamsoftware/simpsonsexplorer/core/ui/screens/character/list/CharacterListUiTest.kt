@@ -1,13 +1,17 @@
 package com.dreamsoftware.simpsonsexplorer.core.ui.screens.character.list
 
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import com.dreamsoftware.simpsonsexplorer.core.domain.model.Character
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.theme.SimpsonsExplorerTheme
+import com.dreamsoftware.simpsonsexplorer.core.domain.model.Character
 import org.junit.Rule
 import org.junit.Test
+import org.junit.runner.RunWith
 
+@RunWith(AndroidJUnit4::class)
 class CharacterListUiTest {
 
     @get:Rule
@@ -20,9 +24,7 @@ class CharacterListUiTest {
             status = "Alive",
             occupation = "Safety Inspector",
             gender = "Male",
-            origin = "Springfield",
-            imageUrl = "",
-            episodes = emptyList()
+            imageUrl = ""
         ),
         Character(
             id = 2,
@@ -30,9 +32,7 @@ class CharacterListUiTest {
             status = "Alive",
             occupation = "Homemaker",
             gender = "Female",
-            origin = "Springfield",
-            imageUrl = "",
-            episodes = emptyList()
+            imageUrl = ""
         )
     )
 
@@ -40,12 +40,13 @@ class CharacterListUiTest {
     fun loadingState_showsLoading() {
         composeTestRule.setContent {
             SimpsonsExplorerTheme {
-                CharacterListContent(
+                CharacterListScreenContent(
                     state = CharacterListState(isLoading = true),
-                    onCharacterClick = {},
                     onRefresh = {},
+                    onCharacterClick = {},
+                    onFavoriteClick = { _, _ -> },
                     onSearchClick = {},
-                    onFavoriteToggle = { _, _ -> }
+                    snackbarHostState = SnackbarHostState()
                 )
             }
         }
@@ -57,12 +58,13 @@ class CharacterListUiTest {
     fun charactersList_showsCharacters() {
         composeTestRule.setContent {
             SimpsonsExplorerTheme {
-                CharacterListContent(
+                CharacterListScreenContent(
                     state = CharacterListState(characters = testCharacters),
-                    onCharacterClick = {},
                     onRefresh = {},
+                    onCharacterClick = {},
+                    onFavoriteClick = { _, _ -> },
                     onSearchClick = {},
-                    onFavoriteToggle = { _, _ -> }
+                    snackbarHostState = SnackbarHostState()
                 )
             }
         }
@@ -76,12 +78,13 @@ class CharacterListUiTest {
         val errorMessage = "Failed to load"
         composeTestRule.setContent {
             SimpsonsExplorerTheme {
-                CharacterListContent(
+                CharacterListScreenContent(
                     state = CharacterListState(error = errorMessage),
-                    onCharacterClick = {},
                     onRefresh = {},
+                    onCharacterClick = {},
+                    onFavoriteClick = { _, _ -> },
                     onSearchClick = {},
-                    onFavoriteToggle = { _, _ -> }
+                    snackbarHostState = SnackbarHostState()
                 )
             }
         }

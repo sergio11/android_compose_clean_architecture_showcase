@@ -33,9 +33,7 @@ class SearchCharactersUseCaseTest {
             status = "Alive",
             occupation = "Safety Inspector",
             gender = "Male",
-            origin = "Springfield",
             imageUrl = "https://example.com/homer.png",
-            episodes = listOf("S01E01")
         ),
         Character(
             id = 2,
@@ -43,9 +41,7 @@ class SearchCharactersUseCaseTest {
             status = "Alive",
             occupation = "Housewife",
             gender = "Female",
-            origin = "Springfield",
             imageUrl = "https://example.com/marge.png",
-            episodes = listOf("S01E01")
         ),
         Character(
             id = 3,
@@ -53,9 +49,7 @@ class SearchCharactersUseCaseTest {
             status = "Alive",
             occupation = "Student",
             gender = "Male",
-            origin = "Springfield",
             imageUrl = "https://example.com/bart.png",
-            episodes = listOf("S01E02")
         )
     )
 

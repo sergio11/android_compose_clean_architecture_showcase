@@ -43,9 +43,7 @@ class FavoritesViewModelTest {
         status = "Alive",
         occupation = "Safety Inspector",
         gender = "Male",
-        origin = "Springfield",
-        imageUrl = "https://example.com/homer.png",
-        episodes = listOf("S01E01")
+        imageUrl = "https://example.com/homer.png"
     )
 
     @Before
@@ -62,13 +60,13 @@ class FavoritesViewModelTest {
     fun `loadFavorites success updates state with favorites`() = runTest {
         val favorites = listOf(testCharacter)
         val successSlot = slot<(List<Character>) -> Unit>()
-        
-        coEvery { 
+
+        coEvery {
             getFavoritesUseCase(
                 params = Unit,
                 onSuccess = capture(successSlot),
                 onFailure = any()
-            ) 
+            )
         } answers {
             successSlot.captured(favorites)
         }
@@ -81,22 +79,46 @@ class FavoritesViewModelTest {
     }
 
     @Test
-    fun `removeFavorite success updates state and removes character`() = runTest {
-        // Initial state with favorites loaded
-        val favorites = listOf(testCharacter)
-        val successSlot = slot<(List<Character>) -> Unit>()
-        coEvery { getFavoritesUseCase(any(), capture(successSlot), any()) } answers { successSlot.captured(favorites) }
+    fun `loadFavorites failure updates state with error`() = runTest {
+        val error = DomainError.NetworkUnavailable
+        val errorMessage = "Network Error"
+        val failureSlot = slot<(DomainError) -> Unit>()
+
+        coEvery {
+            getFavoritesUseCase(
+                params = Unit,
+                onSuccess = any(),
+                onFailure = capture(failureSlot)
+            )
+        } answers {
+            failureSlot.captured(error)
+        }
+        every { errorMessageMapper.map(error) } returns errorMessage
+
         viewModel.processEvent(FavoritesEvent.LoadFavorites)
 
-        val toggleSuccessSlot = slot<() -> Unit>()
-        coEvery { 
+        assertFalse(viewModel.state.value.isLoading)
+        assertEquals(errorMessage, viewModel.state.value.error)
+    }
+
+    @Test
+    fun `removeFavorite success updates state and removes character`() = runTest {
+        val favorites = listOf(testCharacter)
+        val successSlot = slot<(List<Character>) -> Unit>()
+        coEvery { getFavoritesUseCase(Unit, capture(successSlot), any()) } answers {
+            successSlot.captured(favorites)
+        }
+        viewModel.processEvent(FavoritesEvent.LoadFavorites)
+
+        val toggleSuccessSlot = slot<(Unit) -> Unit>()
+        coEvery {
             toggleFavoriteUseCase(
                 params = any(),
                 onSuccess = capture(toggleSuccessSlot),
                 onFailure = any()
-            ) 
+            )
         } answers {
-            toggleSuccessSlot.captured()
+            toggleSuccessSlot.captured(Unit)
         }
 
         viewModel.processEvent(FavoritesEvent.RemoveFavorite(1))

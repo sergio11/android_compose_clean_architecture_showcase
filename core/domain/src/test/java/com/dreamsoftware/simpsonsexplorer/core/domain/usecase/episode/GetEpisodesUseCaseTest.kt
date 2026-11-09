@@ -33,7 +33,6 @@ class GetEpisodesUseCaseTest {
         season = 1,
         episodeNumber = 1,
         airDate = "1989-12-17",
-        characters = listOf("Homer Simpson", "Marge Simpson")
     )
 
     private val testEpisodes = listOf(
@@ -45,7 +44,6 @@ class GetEpisodesUseCaseTest {
             season = 1,
             episodeNumber = 2,
             airDate = "1990-01-14",
-            characters = listOf("Bart Simpson")
         )
     )
 

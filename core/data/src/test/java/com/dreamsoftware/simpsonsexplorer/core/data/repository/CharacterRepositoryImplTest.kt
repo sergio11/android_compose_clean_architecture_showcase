@@ -3,8 +3,8 @@ package com.dreamsoftware.simpsonsexplorer.core.data.repository
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.LocalDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.MemoryDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.RemoteDataSource
-import com.dreamsoftware.simpsonsexplorer.core.data.datasource.local.CachedData
-import com.dreamsoftware.simpsonsexplorer.core.data.network.NetworkStatus
+import com.dreamsoftware.simpsonsexplorer.core.data.datasource.CachedData
+import com.dreamsoftware.simpsonsexplorer.core.domain.network.NetworkStatus
 import com.dreamsoftware.simpsonsexplorer.core.data.policy.CachePolicy
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.Result
@@ -55,9 +55,7 @@ class CharacterRepositoryImplTest {
         status = "Alive",
         occupation = "Safety Inspector",
         gender = "Male",
-        origin = "Springfield",
         imageUrl = "https://example.com/homer.png",
-        episodes = listOf("S01E01", "S01E02")
     )
 
     private val testCharacters = listOf(
@@ -68,9 +66,7 @@ class CharacterRepositoryImplTest {
             status = "Alive",
             occupation = "Housewife",
             gender = "Female",
-            origin = "Springfield",
             imageUrl = "https://example.com/marge.png",
-            episodes = listOf("S01E01")
         )
     )
 

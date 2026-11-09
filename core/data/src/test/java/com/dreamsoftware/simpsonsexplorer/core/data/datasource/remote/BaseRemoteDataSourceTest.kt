@@ -1,17 +1,19 @@
 package com.dreamsoftware.simpsonsexplorer.core.data.datasource.remote
 
 import com.dreamsoftware.simpsonsexplorer.core.data.exception.*
-import io.mockk.every
-import io.mockk.mockk
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestDispatcher
 import kotlinx.coroutines.test.runTest
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import retrofit2.HttpException as RetrofitHttpException
+import retrofit2.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
 
@@ -22,7 +24,7 @@ import java.net.SocketTimeoutException
 @ExperimentalCoroutinesApi
 class BaseRemoteDataSourceTest {
 
-    private lateinit var testDispatcher: CoroutineDispatcher
+    private lateinit var testDispatcher: TestDispatcher
     private lateinit var baseRemoteDataSource: TestBaseRemoteDataSource
 
     private class TestBaseRemoteDataSource(
@@ -42,6 +44,16 @@ class BaseRemoteDataSourceTest {
     fun setUp() {
         testDispatcher = StandardTestDispatcher()
         baseRemoteDataSource = TestBaseRemoteDataSource(testDispatcher)
+    }
+
+    /**
+     * Builds a real Retrofit [RetrofitHttpException] instead of mocking it.
+     * Mocking a final class such as HttpException breaks when the coroutine
+     * machinery copies the exception during stack-trace recovery.
+     */
+    private fun httpException(code: Int): RetrofitHttpException {
+        val body = "error".toResponseBody("text/plain".toMediaType())
+        return RetrofitHttpException(Response.error<Any>(code, body))
     }
 
     @Test
@@ -87,8 +99,7 @@ class BaseRemoteDataSourceTest {
     @Test
     fun `executeRemoteCall should throw NotFoundException on HttpException 404`() = runTest(testDispatcher) {
         // Given
-        val httpException = mockk<RetrofitHttpException>()
-        every { httpException.code() } returns 404
+        val httpException = httpException(404)
 
         // When / Then
         try {
@@ -104,8 +115,7 @@ class BaseRemoteDataSourceTest {
     @Test
     fun `executeRemoteCall should throw UnauthorizedException on HttpException 401`() = runTest(testDispatcher) {
         // Given
-        val httpException = mockk<RetrofitHttpException>()
-        every { httpException.code() } returns 401
+        val httpException = httpException(401)
 
         // When / Then
         try {
@@ -121,8 +131,7 @@ class BaseRemoteDataSourceTest {
     @Test
     fun `executeRemoteCall should throw ServerErrorException on HttpException 500`() = runTest(testDispatcher) {
         // Given
-        val httpException = mockk<RetrofitHttpException>()
-        every { httpException.code() } returns 500
+        val httpException = httpException(500)
 
         // When / Then
         try {
@@ -139,8 +148,7 @@ class BaseRemoteDataSourceTest {
     @Test
     fun `executeRemoteCall should throw HttpException on other HTTP errors`() = runTest(testDispatcher) {
         // Given
-        val httpException = mockk<RetrofitHttpException>()
-        every { httpException.code() } returns 418 // I'm a teapot
+        val httpException = httpException(418) // I'm a teapot
 
         // When / Then
         try {
