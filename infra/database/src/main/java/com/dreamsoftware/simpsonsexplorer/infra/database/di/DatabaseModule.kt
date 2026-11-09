@@ -24,7 +24,7 @@ object DatabaseModule {
         context,
         SimpsonsDatabase::class.java,
         "simpsons_database"
-    ).fallbackToDestructiveMigration().build()
+    ).fallbackToDestructiveMigration(dropAllTables = true).build()
 
     @Provides
     fun provideCharacterDao(database: SimpsonsDatabase): CharacterDao = database.characterDao()
