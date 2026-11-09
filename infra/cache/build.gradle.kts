@@ -1,4 +1,4 @@
-plugins {
+﻿plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.android)
     kotlin("kapt")
@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.dreamsoftware.simpsonsexplorer.infra.cache"
-    compileSdk = 34
+    compileSdk = 35
+    buildToolsVersion = "35.0.0"
 
     defaultConfig {
         minSdk = 24
@@ -22,8 +23,6 @@ android {
 }
 
 dependencies {
-    implementation(project(":core:domain"))
-    implementation(libs.androidx.core.ktx)
     implementation(libs.hilt.android)
     kapt(libs.hilt.compiler)
 }
