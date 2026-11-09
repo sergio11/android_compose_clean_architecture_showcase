@@ -4,7 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.GetCharacterDetailUseCase
+import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.GetFavoritesUseCase
+import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.ToggleFavoriteParams
 import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.ToggleFavoriteUseCase
+import com.dreamsoftware.simpsonsexplorer.core.navigation.SimpsonDestination
 import com.dreamsoftware.simpsonsexplorer.core.ui.di.CharacterDetailErrorMapper
 import com.dreamsoftware.simpsonsexplorer.core.ui.mvi.MviViewModel
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.IErrorMessageMapper
@@ -19,17 +22,21 @@ import javax.inject.Inject
 class CharacterDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getCharacterDetailUseCase: GetCharacterDetailUseCase,
+    private val getFavoritesUseCase: GetFavoritesUseCase,
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
     @CharacterDetailErrorMapper private val errorMessageMapper: IErrorMessageMapper<DomainError>
 ) : MviViewModel<CharacterDetailState, CharacterDetailEvent, CharacterDetailEffect>(
     CharacterDetailState()
 ) {
 
-    private val characterId: Int = savedStateHandle.get<Int>("characterId") ?: 0
+    private val characterId: Int =
+        savedStateHandle.get<Int>(SimpsonDestination.ARG_CHARACTER_ID) ?: 0
 
     override fun onAppear() {
         if (characterId > 0) {
             loadCharacter(characterId)
+        } else {
+            updateState { copy(error = errorMessageMapper.map(DomainError.NotFound)) }
         }
     }
 
@@ -51,14 +58,25 @@ class CharacterDetailViewModel @Inject constructor(
                     updateState {
                         copy(isLoading = false, character = character, error = null)
                     }
+                    loadFavoriteStatus(character.id)
                 },
                 onFailure = { error ->
                     val errorMessage = errorMessageMapper.map(error)
-                    updateState {
-                        copy(isLoading = false, error = errorMessage)
-                    }
+                    updateState { copy(isLoading = false, error = errorMessage) }
                     sendEffect(CharacterDetailEffect.ShowError(errorMessage))
                 }
+            )
+        }
+    }
+
+    private fun loadFavoriteStatus(id: Int) {
+        viewModelScope.launch {
+            getFavoritesUseCase(
+                params = Unit,
+                onSuccess = { favorites ->
+                    updateState { copy(isFavorite = favorites.any { it.id == id }) }
+                },
+                onFailure = { /* Favorites are non critical for the detail */ }
             )
         }
     }

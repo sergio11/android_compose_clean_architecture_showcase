@@ -9,33 +9,28 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import com.dreamsoftware.simpsonsexplorer.core.ui.components.AppScaffold
 import androidx.compose.material3.SearchBar
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.Dimens
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.R
+import com.dreamsoftware.simpsonsexplorer.core.ui.components.AppScaffold
 import com.dreamsoftware.simpsonsexplorer.core.ui.components.CharacterCard
 import com.dreamsoftware.simpsonsexplorer.core.ui.components.EmptyScreen
 import com.dreamsoftware.simpsonsexplorer.core.ui.components.LoadingScreen
-import androidx.compose.runtime.rememberCoroutineScope
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.BaseScreen
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.LocalSnackbarHostState
 import kotlinx.coroutines.launch
-import androidx.compose.material3.SnackbarHostState
 
 /**
  * Search screen with ViewModel integration.
@@ -88,7 +83,6 @@ fun SearchScreenContent(
 ) {
     AppScaffold(
         title = stringResource(R.string.search),
-        navigationIcon = Icons.AutoMirrored.Filled.ArrowBack,
         onNavigationClick = onBackClick,
         snackbarHostState = snackbarHostState
     ) { paddingValues ->
@@ -113,7 +107,10 @@ fun SearchScreenContent(
                 trailingIcon = {
                     if (state.query.isNotEmpty()) {
                         IconButton(onClick = onClearQuery) {
-                            Icon(Icons.Default.Clear, contentDescription = stringResource(R.string.clear))
+                            Icon(
+                                Icons.Default.Clear,
+                                contentDescription = stringResource(R.string.clear)
+                            )
                         }
                     }
                 }
@@ -121,7 +118,7 @@ fun SearchScreenContent(
 
             when {
                 state.isLoading -> LoadingScreen()
-                state.query.isNotEmpty() && state.results.isEmpty() && !state.isLoading -> EmptyScreen(
+                state.query.isNotEmpty() && state.results.isEmpty() -> EmptyScreen(
                     message = stringResource(R.string.no_results_found)
                 )
                 state.results.isNotEmpty() -> LazyColumn(
@@ -137,7 +134,9 @@ fun SearchScreenContent(
                         )
                     }
                 }
-                state.query.isEmpty() -> EmptyScreen(message = stringResource(R.string.search_prompt))
+                state.query.isEmpty() -> EmptyScreen(
+                    message = stringResource(R.string.search_prompt)
+                )
             }
         }
     }

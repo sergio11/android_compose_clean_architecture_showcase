@@ -23,6 +23,10 @@
     <string name="gender">Gender</string>
     <string name="origin">Origin</string>
     <string name="episodes">Episodes</string>
+    <string name="age">Age</string>
+    <string name="phrases">Catchphrases</string>
+    <string name="synopsis">Synopsis</string>
+    <string name="unknown">Unknown</string>
 
     <!-- Episodes -->
     <string name="episodes_title">Episodes</string>

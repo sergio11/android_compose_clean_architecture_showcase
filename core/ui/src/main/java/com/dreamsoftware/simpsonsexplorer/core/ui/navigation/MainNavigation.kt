@@ -2,107 +2,108 @@ package com.dreamsoftware.simpsonsexplorer.core.ui.navigation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.compose.rememberNavController
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.R
 import com.dreamsoftware.simpsonsexplorer.core.navigation.SimpsonDestination
+import com.dreamsoftware.simpsonsexplorer.core.ui.support.LocalSnackbarHostState
 
 /**
  * Bottom navigation item model.
  */
 data class BottomNavItem(
-    val destination: SimpsonDestination,
+    val route: String,
     val titleResId: Int,
-    val selectedIcon: ImageVector,
-    val unselectedIcon: ImageVector
+    val icon: ImageVector
 )
 
-/**
- * List of bottom navigation items.
- */
-val bottomNavItems = listOf(
+private val bottomNavItems = listOf(
     BottomNavItem(
-        destination = SimpsonDestination.CharacterList,
+        route = SimpsonDestination.CHARACTER_LIST,
         titleResId = R.string.characters_title,
-        selectedIcon = Icons.Filled.Home,
-        unselectedIcon = Icons.Outlined.Home
+        icon = Icons.Filled.Home
     ),
     BottomNavItem(
-        destination = SimpsonDestination.Search,
+        route = SimpsonDestination.SEARCH,
         titleResId = R.string.search,
-        selectedIcon = Icons.Filled.Search,
-        unselectedIcon = Icons.Outlined.Search
+        icon = Icons.Filled.Search
     ),
     BottomNavItem(
-        destination = SimpsonDestination.Episodes,
+        route = SimpsonDestination.EPISODES,
         titleResId = R.string.episodes_title,
-        selectedIcon = Icons.Filled.Favorite,
-        unselectedIcon = Icons.Outlined.FavoriteBorder
+        icon = Icons.Filled.DateRange
     ),
     BottomNavItem(
-        destination = SimpsonDestination.Favorites,
+        route = SimpsonDestination.FAVORITES,
         titleResId = R.string.favorites_title,
-        selectedIcon = Icons.Filled.Favorite,
-        unselectedIcon = Icons.Outlined.FavoriteBorder
+        icon = Icons.Filled.Favorite
     )
 )
-
-
-
-import androidx.compose.material3.SnackbarHostState
-import androidx.compose.runtime.CompositionLocalProvider
-import com.dreamsoftware.simpsonsexplorer.core.ui.support.LocalSnackbarHostState
 
 /**
  * Main navigation shell for the app.
  */
 @Composable
-fun MainNavigation() {
-    val backstack = remember { 
-        mutableStateListOf<SimpsonDestination>(SimpsonDestination.CharacterList) 
-    }
+fun MainNavigation(
+    navController: NavHostController = rememberNavController()
+) {
     val snackbarHostState = remember { SnackbarHostState() }
-    val currentDestination = backstack.lastOrNull()
-
-    val showBottomBar = bottomNavItems.any { it.destination == currentDestination }
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+    val showBottomBar = currentRoute in SimpsonDestination.topLevelRoutes
 
     CompositionLocalProvider(LocalSnackbarHostState provides snackbarHostState) {
         Scaffold(
             bottomBar = {
                 if (showBottomBar) {
-                    NavigationBar {
+                    NavigationBar(
+                        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface
+                    ) {
                         bottomNavItems.forEach { item ->
-                            val isSelected = currentDestination == item.destination
-
+                            val isSelected = currentRoute == item.route
                             NavigationBarItem(
                                 icon = {
                                     Icon(
-                                        imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
+                                        imageVector = item.icon,
                                         contentDescription = stringResource(item.titleResId)
                                     )
                                 },
                                 label = { Text(stringResource(item.titleResId)) },
                                 selected = isSelected,
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = androidx.compose.material3.MaterialTheme.colorScheme.onSecondaryContainer,
+                                    selectedTextColor = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+                                    indicatorColor = androidx.compose.material3.MaterialTheme.colorScheme.secondaryContainer
+                                ),
                                 onClick = {
-                                    if (currentDestination != item.destination) {
-                                        // Standard clear-and-push for root level navigation
-                                        backstack.clear()
-                                        backstack.add(item.destination)
+                                    if (!isSelected) {
+                                        navController.navigate(item.route) {
+                                            popUpTo(navController.graph.findStartDestination().id) {
+                                                saveState = true
+                                            }
+                                            launchSingleTop = true
+                                            restoreState = true
+                                        }
                                     }
                                 }
                             )
@@ -112,7 +113,7 @@ fun MainNavigation() {
             }
         ) { innerPadding ->
             SimpsonsNavGraph(
-                backstack = backstack,
+                navController = navController,
                 modifier = Modifier.padding(innerPadding)
             )
         }

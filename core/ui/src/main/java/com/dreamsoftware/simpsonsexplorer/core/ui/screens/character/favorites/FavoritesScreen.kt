@@ -7,26 +7,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import com.dreamsoftware.simpsonsexplorer.core.ui.components.AppScaffold
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.Dimens
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.R
+import com.dreamsoftware.simpsonsexplorer.core.ui.components.AppScaffold
 import com.dreamsoftware.simpsonsexplorer.core.ui.components.CharacterCard
 import com.dreamsoftware.simpsonsexplorer.core.ui.components.EmptyScreen
 import com.dreamsoftware.simpsonsexplorer.core.ui.components.ErrorScreen
 import com.dreamsoftware.simpsonsexplorer.core.ui.components.LoadingScreen
-import androidx.compose.runtime.rememberCoroutineScope
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.BaseScreen
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.LocalSnackbarHostState
 import kotlinx.coroutines.launch
-import androidx.compose.material3.SnackbarHostState
 
 /**
  * Favorites screen with ViewModel integration.
@@ -39,6 +35,7 @@ fun FavoritesScreen(
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
     val coroutineScope = rememberCoroutineScope()
+    val removedMessage = stringResource(R.string.removed_from_favorites)
 
     BaseScreen(
         viewModel = viewModel,
@@ -52,7 +49,9 @@ fun FavoritesScreen(
                 }
                 is FavoritesEffect.ShowRemoved -> {
                     coroutineScope.launch {
-                        snackbarHostState.showSnackbar(effect.message)
+                        snackbarHostState.showSnackbar(
+                            "${effect.characterName}: $removedMessage"
+                        )
                     }
                 }
             }
@@ -87,7 +86,7 @@ fun FavoritesScreenContent(
         when {
             state.isLoading -> LoadingScreen(modifier = Modifier.padding(paddingValues))
             state.error != null && state.favorites.isEmpty() -> ErrorScreen(
-                message = state.error ?: stringResource(R.string.error_unknown),
+                message = state.error,
                 onRetry = onRetry,
                 modifier = Modifier.padding(paddingValues)
             )

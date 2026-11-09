@@ -1,8 +1,10 @@
 package com.dreamsoftware.simpsonsexplorer.core.ui.di
 
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
+import com.dreamsoftware.simpsonsexplorer.core.ui.support.CharacterDetailErrorMessageMapper
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.CharactersErrorMessageMapper
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.EpisodesErrorMessageMapper
+import com.dreamsoftware.simpsonsexplorer.core.ui.support.FavoritesErrorMessageMapper
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.IErrorMessageMapper
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.IStringProvider
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.SearchErrorMessageMapper

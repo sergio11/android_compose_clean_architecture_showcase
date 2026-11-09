@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.episode.GetEpisodeDetailUseCase
+import com.dreamsoftware.simpsonsexplorer.core.navigation.SimpsonDestination
 import com.dreamsoftware.simpsonsexplorer.core.ui.di.EpisodesErrorMapper
 import com.dreamsoftware.simpsonsexplorer.core.ui.mvi.MviViewModel
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.IErrorMessageMapper
@@ -23,11 +24,14 @@ class EpisodeDetailViewModel @Inject constructor(
     EpisodeDetailState()
 ) {
 
-    private val episodeId: Int = savedStateHandle.get<Int>("episodeId") ?: 0
+    private val episodeId: Int =
+        savedStateHandle.get<Int>(SimpsonDestination.ARG_EPISODE_ID) ?: 0
 
     override fun onAppear() {
         if (episodeId > 0) {
             loadEpisode(episodeId)
+        } else {
+            updateState { copy(error = errorMessageMapper.map(DomainError.NotFound)) }
         }
     }
 
@@ -51,9 +55,7 @@ class EpisodeDetailViewModel @Inject constructor(
                 },
                 onFailure = { error ->
                     val errorMessage = errorMessageMapper.map(error)
-                    updateState {
-                        copy(isLoading = false, error = errorMessage)
-                    }
+                    updateState { copy(isLoading = false, error = errorMessage) }
                     sendEffect(EpisodeDetailEffect.ShowError(errorMessage))
                 }
             )

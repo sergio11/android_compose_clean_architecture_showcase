@@ -1,29 +1,35 @@
 package com.dreamsoftware.simpsonsexplorer.core.designsystem.components
 
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 
 /**
- * Reusable text component with configured style and overflow handling.
+ * Reusable text component with configured style, color and overflow handling.
  */
 @Composable
 fun AppText(
     text: String,
     modifier: Modifier = Modifier,
     style: TextStyle = MaterialTheme.typography.bodyMedium,
+    color: Color = Color.Unspecified,
+    textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Ellipsis
 ) {
-    BasicText(
+    Text(
         text = text,
+        modifier = modifier,
         style = style,
+        color = color,
+        textAlign = textAlign,
         maxLines = maxLines,
-        overflow = overflow,
-        modifier = modifier
+        overflow = overflow
     )
 }
 
@@ -34,12 +40,16 @@ fun AppText(
 fun HeadlineText(
     text: String,
     modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Ellipsis
 ) {
     AppText(
         text = text,
         style = MaterialTheme.typography.headlineSmall,
+        color = color,
+        textAlign = textAlign,
         maxLines = maxLines,
         overflow = overflow,
         modifier = modifier
@@ -53,12 +63,16 @@ fun HeadlineText(
 fun TitleText(
     text: String,
     modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Ellipsis
 ) {
     AppText(
         text = text,
         style = MaterialTheme.typography.titleMedium,
+        color = color,
+        textAlign = textAlign,
         maxLines = maxLines,
         overflow = overflow,
         modifier = modifier
@@ -72,12 +86,16 @@ fun TitleText(
 fun BodyText(
     text: String,
     modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Ellipsis
 ) {
     AppText(
         text = text,
         style = MaterialTheme.typography.bodyMedium,
+        color = color,
+        textAlign = textAlign,
         maxLines = maxLines,
         overflow = overflow,
         modifier = modifier
@@ -91,12 +109,16 @@ fun BodyText(
 fun LabelText(
     text: String,
     modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
     overflow: TextOverflow = TextOverflow.Ellipsis
 ) {
     AppText(
         text = text,
         style = MaterialTheme.typography.labelMedium,
+        color = color,
+        textAlign = textAlign,
         maxLines = maxLines,
         overflow = overflow,
         modifier = modifier

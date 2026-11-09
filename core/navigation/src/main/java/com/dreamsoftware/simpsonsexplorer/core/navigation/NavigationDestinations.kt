@@ -1,27 +1,25 @@
 package com.dreamsoftware.simpsonsexplorer.core.navigation
 
-import kotlinx.serialization.Serializable
-
 /**
- * Navigation destinations for the Simpsons Explorer app using Navigation 3.
- * Pure Kotlin module: no Android UI dependencies.
+ * Navigation routes for the Simpsons Explorer app.
+ * Kept in a pure Kotlin module so every layer can reference them without UI dependencies.
  */
-sealed interface SimpsonDestination {
-    @Serializable
-    data object CharacterList : SimpsonDestination
+object SimpsonDestination {
 
-    @Serializable
-    data class CharacterDetail(val characterId: Int) : SimpsonDestination
+    const val CHARACTER_LIST = "characters"
+    const val SEARCH = "search"
+    const val EPISODES = "episodes"
+    const val FAVORITES = "favorites"
 
-    @Serializable
-    data object Search : SimpsonDestination
+    const val ARG_CHARACTER_ID = "characterId"
+    const val ARG_EPISODE_ID = "episodeId"
 
-    @Serializable
-    data object Episodes : SimpsonDestination
+    const val CHARACTER_DETAIL_ROUTE = "characters/{$ARG_CHARACTER_ID}"
+    const val EPISODE_DETAIL_ROUTE = "episodes/{$ARG_EPISODE_ID}"
 
-    @Serializable
-    data object Favorites : SimpsonDestination
+    fun characterDetail(characterId: Int): String = "characters/$characterId"
 
-    @Serializable
-    data class EpisodeDetail(val episodeId: Int) : SimpsonDestination
+    fun episodeDetail(episodeId: Int): String = "episodes/$episodeId"
+
+    val topLevelRoutes: Set<String> = setOf(CHARACTER_LIST, SEARCH, EPISODES, FAVORITES)
 }

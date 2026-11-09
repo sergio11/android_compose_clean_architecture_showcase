@@ -35,7 +35,13 @@ fun LoadingScreen(
     ) {
         CircularProgressIndicator(
             modifier = Modifier.size(Dimens.icon_size_lg),
-            color = MaterialTheme.colorScheme.primary
+            color = MaterialTheme.colorScheme.secondary
+        )
+        Spacer(modifier = Modifier.height(Dimens.spacing_md))
+        Text(
+            text = stringResource(R.string.loading),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
