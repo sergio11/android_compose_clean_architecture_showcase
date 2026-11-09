@@ -12,6 +12,7 @@ import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.slot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -99,5 +100,60 @@ class EpisodeListViewModelTest {
 
         assertFalse(viewModel.state.value.isLoading)
         assertEquals(errorMessage, viewModel.state.value.error)
+    }
+
+    @Test
+    fun `refreshEpisodes success reloads the list`() = runTest {
+        val episodes = listOf(testEpisode)
+        val getSlot = slot<(List<Episode>) -> Unit>()
+        coEvery { getEpisodesUseCase(Unit, capture(getSlot), any()) } answers {
+            getSlot.captured(episodes)
+        }
+        val syncSlot = slot<(Unit) -> Unit>()
+        coEvery { syncEpisodesUseCase(Unit, capture(syncSlot), any()) } answers {
+            syncSlot.captured(Unit)
+        }
+
+        viewModel.processEvent(EpisodeListEvent.RefreshEpisodes)
+
+        assertFalse(viewModel.state.value.isRefreshing)
+        assertEquals(episodes, viewModel.state.value.episodes)
+    }
+
+    @Test
+    fun `refreshEpisodes failure exposes the mapped error`() = runTest {
+        val error = DomainError.ServerError
+        val failureSlot = slot<(DomainError) -> Unit>()
+        coEvery { syncEpisodesUseCase(Unit, any(), capture(failureSlot)) } answers {
+            failureSlot.captured(error)
+        }
+        every { errorMessageMapper.map(error) } returns "Server error"
+
+        viewModel.processEvent(EpisodeListEvent.RefreshEpisodes)
+
+        assertFalse(viewModel.state.value.isRefreshing)
+        assertEquals("Server error", viewModel.state.value.error)
+    }
+
+    @Test
+    fun `navigateToDetail emits a navigation effect`() = runTest {
+        viewModel.processEvent(EpisodeListEvent.NavigateToDetail(9))
+
+        val effect = viewModel.effect.first()
+        assertTrue(effect is EpisodeListEffect.NavigateToDetail)
+        assertEquals(9, (effect as EpisodeListEffect.NavigateToDetail).episodeId)
+    }
+
+    @Test
+    fun `onAppear loads episodes`() = runTest {
+        val episodes = listOf(testEpisode)
+        val successSlot = slot<(List<Episode>) -> Unit>()
+        coEvery { getEpisodesUseCase(Unit, capture(successSlot), any()) } answers {
+            successSlot.captured(episodes)
+        }
+
+        viewModel.onAppear()
+
+        assertEquals(episodes, viewModel.state.value.episodes)
     }
 }

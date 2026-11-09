@@ -12,6 +12,7 @@ import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.slot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -124,5 +125,43 @@ class FavoritesViewModelTest {
         viewModel.processEvent(FavoritesEvent.RemoveFavorite(1))
 
         assertTrue(viewModel.state.value.favorites.isEmpty())
+    }
+
+    @Test
+    fun `removeFavorite failure emits an error effect`() = runTest {
+        val error = DomainError.Unknown
+        val failureSlot = slot<(DomainError) -> Unit>()
+        coEvery { toggleFavoriteUseCase(any(), any(), capture(failureSlot)) } answers {
+            failureSlot.captured(error)
+        }
+        every { errorMessageMapper.map(error) } returns "Unknown error"
+
+        viewModel.processEvent(FavoritesEvent.RemoveFavorite(1))
+
+        val effect = viewModel.effect.first()
+        assertTrue(effect is FavoritesEffect.ShowError)
+        assertEquals("Unknown error", (effect as FavoritesEffect.ShowError).message)
+    }
+
+    @Test
+    fun `navigateToDetail emits a navigation effect`() = runTest {
+        viewModel.processEvent(FavoritesEvent.NavigateToDetail(7))
+
+        val effect = viewModel.effect.first()
+        assertTrue(effect is FavoritesEffect.NavigateToDetail)
+        assertEquals(7, (effect as FavoritesEffect.NavigateToDetail).characterId)
+    }
+
+    @Test
+    fun `onAppear loads favorites`() = runTest {
+        val favorites = listOf(testCharacter)
+        val successSlot = slot<(List<Character>) -> Unit>()
+        coEvery { getFavoritesUseCase(Unit, capture(successSlot), any()) } answers {
+            successSlot.captured(favorites)
+        }
+
+        viewModel.onAppear()
+
+        assertEquals(favorites, viewModel.state.value.favorites)
     }
 }

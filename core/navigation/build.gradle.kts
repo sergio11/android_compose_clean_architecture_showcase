@@ -3,6 +3,7 @@
 plugins {
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.kover)
 }
 
 android {
@@ -29,4 +30,6 @@ kotlin {
 
 dependencies {
     implementation(libs.kotlinx.serialization.json)
+
+    testImplementation(libs.junit)
 }

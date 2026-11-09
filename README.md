@@ -90,8 +90,23 @@ podman run --rm -it \
 2. Open in Android Studio (a version that supports AGP 9.5 / API 37).
 3. Run `./gradlew assembleDebug`.
 
+## Code Coverage
+Coverage is measured with **Kover** using the **JaCoCo** engine and enforced across all modules
+with a minimum of **80% line coverage**:
+
+```bash
+# Verify the 80% threshold (runs the unit tests first)
+./gradlew koverVerify
+
+# Generate the aggregated HTML and JaCoCo XML reports
+./gradlew koverHtmlReport koverXmlReport
+```
+
+Reports are written to `build/reports/kover/`.
+
 ## Quality
 - **Detekt**: Static analysis.
+- **Kover + JaCoCo**: Coverage reports and 80% verification rule.
 - **Ktlint**: Coding standards.
 - **CI**: GitHub Actions.
 

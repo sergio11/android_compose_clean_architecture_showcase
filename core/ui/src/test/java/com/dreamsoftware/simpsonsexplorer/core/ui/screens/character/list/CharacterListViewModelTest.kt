@@ -16,6 +16,7 @@ import io.mockk.just
 import io.mockk.runs
 import io.mockk.slot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -155,5 +156,67 @@ class CharacterListViewModelTest {
         viewModel.processEvent(CharacterListEvent.ToggleFavorite(1, false))
 
         assertTrue(viewModel.state.value.favoriteIds.contains(1))
+    }
+
+    @Test
+    fun `refreshCharacters success reloads the list`() = runTest {
+        val characters = listOf(testCharacter)
+        val getSlot = slot<(List<Character>) -> Unit>()
+        coEvery { getCharactersUseCase(Unit, capture(getSlot), any()) } answers {
+            getSlot.captured(characters)
+        }
+        val syncSlot = slot<(Unit) -> Unit>()
+        coEvery { syncCharactersUseCase(Unit, capture(syncSlot), any()) } answers {
+            syncSlot.captured(Unit)
+        }
+
+        viewModel.processEvent(CharacterListEvent.RefreshCharacters)
+
+        assertFalse(viewModel.state.value.isRefreshing)
+        assertEquals(characters, viewModel.state.value.characters)
+    }
+
+    @Test
+    fun `refreshCharacters failure exposes the mapped error`() = runTest {
+        val error = DomainError.ServerError
+        val failureSlot = slot<(DomainError) -> Unit>()
+        coEvery { syncCharactersUseCase(Unit, any(), capture(failureSlot)) } answers {
+            failureSlot.captured(error)
+        }
+        every { errorMessageMapper.map(error) } returns "Server error"
+
+        viewModel.processEvent(CharacterListEvent.RefreshCharacters)
+
+        assertFalse(viewModel.state.value.isRefreshing)
+        assertEquals("Server error", viewModel.state.value.error)
+    }
+
+    @Test
+    fun `toggleFavorite failure emits an error effect`() = runTest {
+        val error = DomainError.Unknown
+        val failureSlot = slot<(DomainError) -> Unit>()
+        coEvery { toggleFavoriteUseCase(any(), any(), capture(failureSlot)) } answers {
+            failureSlot.captured(error)
+        }
+        every { errorMessageMapper.map(error) } returns "Unknown error"
+
+        viewModel.processEvent(CharacterListEvent.ToggleFavorite(1, false))
+
+        val effect = viewModel.effect.first()
+        assertTrue(effect is CharacterListEffect.ShowError)
+        assertEquals("Unknown error", (effect as CharacterListEffect.ShowError).message)
+    }
+
+    @Test
+    fun `onAppear loads characters`() = runTest {
+        val characters = listOf(testCharacter)
+        val successSlot = slot<(List<Character>) -> Unit>()
+        coEvery { getCharactersUseCase(Unit, capture(successSlot), any()) } answers {
+            successSlot.captured(characters)
+        }
+
+        viewModel.onAppear()
+
+        assertEquals(characters, viewModel.state.value.characters)
     }
 }

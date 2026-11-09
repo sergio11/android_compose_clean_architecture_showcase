@@ -13,6 +13,7 @@ import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.slot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -114,5 +115,26 @@ class EpisodeDetailViewModelTest {
 
         assertEquals("Episode not found", emptyViewModel.state.value.error)
         assertFalse(emptyViewModel.state.value.isLoading)
+    }
+
+    @Test
+    fun `onAppear loads the episode when the id is present`() = runTest {
+        val successSlot = slot<(Episode) -> Unit>()
+        coEvery { getEpisodeDetailUseCase(1, capture(successSlot), any()) } answers {
+            successSlot.captured(testEpisode)
+        }
+
+        viewModel.onAppear()
+
+        assertEquals(testEpisode, viewModel.state.value.episode)
+        assertFalse(viewModel.state.value.isLoading)
+    }
+
+    @Test
+    fun `navigateBack emits a navigate back effect`() = runTest {
+        viewModel.processEvent(EpisodeDetailEvent.NavigateBack)
+
+        val effect = viewModel.effect.first()
+        assertTrue(effect is EpisodeDetailEffect.NavigateBack)
     }
 }

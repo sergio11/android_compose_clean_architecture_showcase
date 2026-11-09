@@ -11,6 +11,7 @@ import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.slot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -87,5 +88,47 @@ class SearchViewModelTest {
         assertEquals("", viewModel.state.value.query)
         assertTrue(viewModel.state.value.results.isEmpty())
         assertTrue(viewModel.state.value.error == null)
+    }
+
+    @Test
+    fun `blank query clears results after the debounce`() = runTest(mainDispatcherRule.testDispatcher) {
+        viewModel.processEvent(SearchEvent.UpdateQuery("Homer"))
+        viewModel.processEvent(SearchEvent.UpdateQuery("   "))
+
+        advanceTimeBy(301)
+
+        assertTrue(viewModel.state.value.results.isEmpty())
+        assertEquals("   ", viewModel.state.value.query)
+    }
+
+    @Test
+    fun `search failure exposes the mapped error`() = runTest(mainDispatcherRule.testDispatcher) {
+        val error = DomainError.NetworkUnavailable
+        val failureSlot = slot<(DomainError) -> Unit>()
+        coEvery {
+            searchCharactersUseCase(
+                params = "Homer",
+                onSuccess = any(),
+                onFailure = capture(failureSlot)
+            )
+        } answers {
+            failureSlot.captured(error)
+        }
+        every { errorMessageMapper.map(error) } returns "No network"
+
+        viewModel.processEvent(SearchEvent.UpdateQuery("Homer"))
+        advanceTimeBy(301)
+
+        assertFalse(viewModel.state.value.isLoading)
+        assertEquals("No network", viewModel.state.value.error)
+    }
+
+    @Test
+    fun `navigateToDetail emits a navigation effect`() = runTest {
+        viewModel.processEvent(SearchEvent.NavigateToDetail(3))
+
+        val effect = viewModel.effect.first()
+        assertTrue(effect is SearchEffect.NavigateToDetail)
+        assertEquals(3, (effect as SearchEffect.NavigateToDetail).characterId)
     }
 }

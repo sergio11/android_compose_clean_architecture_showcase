@@ -11,12 +11,14 @@ import com.dreamsoftware.simpsonsexplorer.core.ui.support.IErrorMessageMapper
 import com.dreamsoftware.simpsonsexplorer.core.ui.utils.MainDispatcherRule
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
+import io.mockk.coVerify
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
 import io.mockk.just
 import io.mockk.runs
 import io.mockk.slot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -136,5 +138,77 @@ class CharacterDetailViewModelTest {
         viewModel.processEvent(CharacterDetailEvent.ToggleFavorite)
 
         assertTrue(viewModel.state.value.isFavorite)
+    }
+
+    @Test
+    fun `onAppear without character id exposes not found error`() = runTest {
+        val emptyViewModel = CharacterDetailViewModel(
+            SavedStateHandle(),
+            getCharacterDetailUseCase,
+            getFavoritesUseCase,
+            toggleFavoriteUseCase,
+            errorMessageMapper
+        )
+        every { errorMessageMapper.map(DomainError.NotFound) } returns "Character not found"
+
+        emptyViewModel.onAppear()
+
+        assertEquals("Character not found", emptyViewModel.state.value.error)
+        assertFalse(emptyViewModel.state.value.isLoading)
+    }
+
+    @Test
+    fun `onAppear loads character and favorite status`() = runTest {
+        val successSlot = slot<(Character) -> Unit>()
+        coEvery { getCharacterDetailUseCase(1, capture(successSlot), any()) } answers {
+            successSlot.captured(testCharacter)
+        }
+        val favoritesSlot = slot<(List<Character>) -> Unit>()
+        coEvery { getFavoritesUseCase(Unit, capture(favoritesSlot), any()) } answers {
+            favoritesSlot.captured(listOf(testCharacter))
+        }
+
+        viewModel.onAppear()
+
+        assertEquals(testCharacter, viewModel.state.value.character)
+        assertTrue(viewModel.state.value.isFavorite)
+    }
+
+    @Test
+    fun `navigateBack emits a navigate back effect`() = runTest {
+        viewModel.processEvent(CharacterDetailEvent.NavigateBack)
+
+        val effect = viewModel.effect.first()
+        assertTrue(effect is CharacterDetailEffect.NavigateBack)
+    }
+
+    @Test
+    fun `toggleFavorite failure emits an error effect`() = runTest {
+        val successSlot = slot<(Character) -> Unit>()
+        coEvery { getCharacterDetailUseCase(any(), capture(successSlot), any()) } answers {
+            successSlot.captured(testCharacter)
+        }
+        viewModel.processEvent(CharacterDetailEvent.LoadCharacter(1))
+
+        val error = DomainError.Unknown
+        val failureSlot = slot<(DomainError) -> Unit>()
+        coEvery { toggleFavoriteUseCase(any(), any(), capture(failureSlot)) } answers {
+            failureSlot.captured(error)
+        }
+        every { errorMessageMapper.map(error) } returns "Toggle failed"
+
+        viewModel.processEvent(CharacterDetailEvent.ToggleFavorite)
+
+        val effect = viewModel.effect.first()
+        assertTrue(effect is CharacterDetailEffect.ShowError)
+        assertEquals("Toggle failed", (effect as CharacterDetailEffect.ShowError).message)
+    }
+
+    @Test
+    fun `toggleFavorite without a loaded character does nothing`() = runTest {
+        viewModel.processEvent(CharacterDetailEvent.ToggleFavorite)
+
+        assertFalse(viewModel.state.value.isFavorite)
+        coVerify(exactly = 0) { toggleFavoriteUseCase(any(), any(), any()) }
     }
 }
