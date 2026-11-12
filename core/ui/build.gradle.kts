@@ -36,6 +36,10 @@ kotlin {
     }
 }
 
+roborazzi {
+    outputDir.set(layout.projectDirectory.dir("src/test/screenshots"))
+}
+
 dependencies {
     implementation(project(":core:domain"))
     implementation(project(":core:designsystem"))
