@@ -57,5 +57,33 @@
 
     <!-- Content descriptions -->
     <string name="cd_character_image">Character image</string>
+    <string name="cd_episode_image">Episode image</string>
     <string name="cd_favorite_icon">Favorite</string>
+    <string name="cd_app_logo">Simpsons Explorer</string>
+
+    <!-- Springfield Cartoon Pop -->
+    <string name="springfield">Springfield</string>
+    <string name="characters_eyebrow">Springfield residents</string>
+    <string name="episodes_eyebrow">Episode guide</string>
+    <string name="favorites_eyebrow">Your watchlist</string>
+    <string name="search_eyebrow">Find a resident</string>
+    <string name="character_detail_eyebrow">Character file</string>
+    <string name="episode_detail_eyebrow">Episode file</string>
+    <plurals name="characters_count">
+        <item quantity="one">%1$d character</item>
+        <item quantity="other">%1$d characters</item>
+    </plurals>
+    <plurals name="episodes_count">
+        <item quantity="one">%1$d episode</item>
+        <item quantity="other">%1$d episodes</item>
+    </plurals>
+    <string name="season_episode">S%1$d · E%2$d</string>
+    <string name="refreshing">Refreshing…</string>
+    <string name="characters_empty_title">Nobody in town</string>
+    <string name="episodes_empty_title">No episodes yet</string>
+    <string name="favorites_empty_title">Nothing here yet</string>
+    <string name="search_empty_title">Start typing</string>
+    <string name="no_results_title">No matches</string>
+    <string name="details">Details</string>
+    <string name="about">About</string>
 </resources>

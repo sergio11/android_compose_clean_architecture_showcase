@@ -20,7 +20,7 @@ fun AppText(
     color: Color = Color.Unspecified,
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
-    overflow: TextOverflow = TextOverflow.Ellipsis
+    overflow: TextOverflow = TextOverflow.Ellipsis,
 ) {
     Text(
         text = text,
@@ -29,7 +29,53 @@ fun AppText(
         color = color,
         textAlign = textAlign,
         maxLines = maxLines,
-        overflow = overflow
+        overflow = overflow,
+    )
+}
+
+/**
+ * Display text variant. Uses the comic display face for hero titles.
+ */
+@Composable
+fun DisplayText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    textAlign: TextAlign? = null,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Ellipsis,
+) {
+    AppText(
+        text = text,
+        style = MaterialTheme.typography.displaySmall,
+        color = color,
+        textAlign = textAlign,
+        maxLines = maxLines,
+        overflow = overflow,
+        modifier = modifier,
+    )
+}
+
+/**
+ * Small uppercase-style label used above section titles.
+ */
+@Composable
+fun EyebrowText(
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.secondary,
+    textAlign: TextAlign? = null,
+    maxLines: Int = Int.MAX_VALUE,
+    overflow: TextOverflow = TextOverflow.Ellipsis,
+) {
+    AppText(
+        text = text,
+        style = MaterialTheme.typography.labelSmall,
+        color = color,
+        textAlign = textAlign,
+        maxLines = maxLines,
+        overflow = overflow,
+        modifier = modifier,
     )
 }
 
@@ -43,7 +89,7 @@ fun HeadlineText(
     color: Color = Color.Unspecified,
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
-    overflow: TextOverflow = TextOverflow.Ellipsis
+    overflow: TextOverflow = TextOverflow.Ellipsis,
 ) {
     AppText(
         text = text,
@@ -52,7 +98,7 @@ fun HeadlineText(
         textAlign = textAlign,
         maxLines = maxLines,
         overflow = overflow,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -66,7 +112,7 @@ fun TitleText(
     color: Color = Color.Unspecified,
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
-    overflow: TextOverflow = TextOverflow.Ellipsis
+    overflow: TextOverflow = TextOverflow.Ellipsis,
 ) {
     AppText(
         text = text,
@@ -75,7 +121,7 @@ fun TitleText(
         textAlign = textAlign,
         maxLines = maxLines,
         overflow = overflow,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -89,7 +135,7 @@ fun BodyText(
     color: Color = Color.Unspecified,
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
-    overflow: TextOverflow = TextOverflow.Ellipsis
+    overflow: TextOverflow = TextOverflow.Ellipsis,
 ) {
     AppText(
         text = text,
@@ -98,7 +144,7 @@ fun BodyText(
         textAlign = textAlign,
         maxLines = maxLines,
         overflow = overflow,
-        modifier = modifier
+        modifier = modifier,
     )
 }
 
@@ -112,7 +158,7 @@ fun LabelText(
     color: Color = Color.Unspecified,
     textAlign: TextAlign? = null,
     maxLines: Int = Int.MAX_VALUE,
-    overflow: TextOverflow = TextOverflow.Ellipsis
+    overflow: TextOverflow = TextOverflow.Ellipsis,
 ) {
     AppText(
         text = text,
@@ -121,6 +167,6 @@ fun LabelText(
         textAlign = textAlign,
         maxLines = maxLines,
         overflow = overflow,
-        modifier = modifier
+        modifier = modifier,
     )
 }

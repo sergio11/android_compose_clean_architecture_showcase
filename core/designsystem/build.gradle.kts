@@ -35,6 +35,12 @@ kotlin {
     }
 }
 
+roborazzi {
+    // Goldens live next to the tests so they are reviewable in the diff.
+    // `capture()` writes the relative path explicitly; this keeps reports aligned.
+    outputDir.set(layout.projectDirectory.dir("src/test/screenshots"))
+}
+
 dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(platform(libs.androidx.compose.bom))
