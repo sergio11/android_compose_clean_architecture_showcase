@@ -19,11 +19,11 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun provideSimpsonsDatabase(
-        @ApplicationContext context: Context
+        @ApplicationContext context: Context,
     ): SimpsonsDatabase = Room.databaseBuilder(
         context,
         SimpsonsDatabase::class.java,
-        "simpsons_database"
+        "simpsons_database",
     ).fallbackToDestructiveMigration(dropAllTables = true).build()
 
     @Provides

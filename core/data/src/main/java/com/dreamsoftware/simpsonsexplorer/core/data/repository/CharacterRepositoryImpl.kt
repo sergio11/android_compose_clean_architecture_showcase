@@ -3,17 +3,12 @@
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.LocalDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.MemoryDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.RemoteDataSource
-import com.dreamsoftware.simpsonsexplorer.core.data.exception.NetworkUnavailableException
-import com.dreamsoftware.simpsonsexplorer.core.data.exception.NotFoundException
-import com.dreamsoftware.simpsonsexplorer.core.data.exception.ServerErrorException
-import com.dreamsoftware.simpsonsexplorer.core.data.exception.UnauthorizedException
-import com.dreamsoftware.simpsonsexplorer.core.domain.network.NetworkStatus
 import com.dreamsoftware.simpsonsexplorer.core.data.policy.CachePolicy
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.Result
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Character
+import com.dreamsoftware.simpsonsexplorer.core.domain.network.NetworkStatus
 import com.dreamsoftware.simpsonsexplorer.core.domain.repository.CharacterRepository
-import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -29,8 +24,9 @@ class CharacterRepositoryImpl @Inject constructor(
     private val localDataSource: LocalDataSource,
     private val memoryDataSource: MemoryDataSource,
     private val cachePolicy: CachePolicy,
-    private val networkStatus: NetworkStatus
-) : BaseRepository(), CharacterRepository {
+    private val networkStatus: NetworkStatus,
+) : BaseRepository(),
+    CharacterRepository {
 
     companion object {
         private const val ALL_CHARACTERS_KEY = "all_characters"
@@ -62,6 +58,7 @@ class CharacterRepositoryImpl @Inject constructor(
                 cacheMemory(ALL_CHARACTERS_KEY, remoteResult.value)
                 success(remoteResult.value)
             }
+
             is Result.Failure -> cachedData?.let {
                 cacheMemory(ALL_CHARACTERS_KEY, it.data)
                 success(it.data)
@@ -93,6 +90,7 @@ class CharacterRepositoryImpl @Inject constructor(
                 cacheMemory(memoryKey, remoteResult.value)
                 success(remoteResult.value)
             }
+
             is Result.Failure -> cachedData?.let {
                 cacheMemory(memoryKey, it.data)
                 success(it.data)
@@ -100,22 +98,19 @@ class CharacterRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun getFavoriteCharacters(): Result<List<Character>, DomainError> =
-        executeLocal { localDataSource.getFavoriteCharacters() }
+    override suspend fun getFavoriteCharacters(): Result<List<Character>, DomainError> = executeLocal { localDataSource.getFavoriteCharacters() }
 
     override suspend fun updateFavoriteStatus(
         id: Int,
-        isFavorite: Boolean
-    ): Result<Unit, DomainError> =
-        executeLocal { localDataSource.updateFavoriteStatus(id, isFavorite) }.map { }
+        isFavorite: Boolean,
+    ): Result<Unit, DomainError> = executeLocal { localDataSource.updateFavoriteStatus(id, isFavorite) }.map { }
 
-    override suspend fun syncCharacters(): Result<Unit, DomainError> =
-        executeRemote { remoteDataSource.getCharacters() }
-            .onSuccess { characters ->
-                executeLocal { localDataSource.saveCharacters(characters) }
-                cacheMemory(ALL_CHARACTERS_KEY, characters)
-            }
-            .map { }
+    override suspend fun syncCharacters(): Result<Unit, DomainError> = executeRemote { remoteDataSource.getCharacters() }
+        .onSuccess { characters ->
+            executeLocal { localDataSource.saveCharacters(characters) }
+            cacheMemory(ALL_CHARACTERS_KEY, characters)
+        }
+        .map { }
 
     private suspend fun cacheMemory(key: String, value: Any) {
         executeMemoryPut { memoryDataSource.put(key, value) }

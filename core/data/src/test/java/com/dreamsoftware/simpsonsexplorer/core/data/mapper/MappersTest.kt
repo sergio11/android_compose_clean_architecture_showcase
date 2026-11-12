@@ -23,7 +23,7 @@ class MappersTest {
             gender = "Male",
             age = 39,
             portraitPath = "/character/1.webp",
-            phrases = listOf("D'oh!")
+            phrases = listOf("D'oh!"),
         )
 
         val character = dto.toDomain()
@@ -50,7 +50,7 @@ class MappersTest {
             occupation = "Safety Inspector",
             gender = "Male",
             phrases = "D'oh!\u001FMmm...",
-            imageUrl = "$imageBaseUrl/character/1.webp"
+            imageUrl = "$imageBaseUrl/character/1.webp",
         )
 
         val character = entity.toDomain()
@@ -67,7 +67,7 @@ class MappersTest {
             status = "Alive",
             occupation = "Safety Inspector",
             gender = "Male",
-            phrases = listOf("D'oh!", "Mmm...")
+            phrases = listOf("D'oh!", "Mmm..."),
         )
 
         val entity = character.toEntity(lastUpdated = 123L)
@@ -85,7 +85,7 @@ class MappersTest {
             season = 1,
             episodeNumber = 1,
             airdate = "1989-12-17",
-            imagePath = "/episode/1.webp"
+            imagePath = "/episode/1.webp",
         )
 
         val episode = dto.toDomain()
@@ -104,7 +104,7 @@ class MappersTest {
             season = 1,
             episodeNumber = 1,
             airDate = "1989-12-17",
-            imageUrl = "$imageBaseUrl/episode/1.webp"
+            imageUrl = "$imageBaseUrl/episode/1.webp",
         )
 
         val entity = episode.toEntity(lastUpdated = 456L)
@@ -122,7 +122,7 @@ class MappersTest {
             description = "Bart swaps his IQ test with Martin's.",
             season = 1,
             episodeNumber = 2,
-            airDate = "1990-01-14"
+            airDate = "1990-01-14",
         )
 
         assertEquals("Bart the Genius", entity.toDomain().name)

@@ -14,12 +14,12 @@ import kotlinx.coroutines.withContext
  * Base class for local DataSources providing execution on the appropriate
  * dispatcher for database operations and translating SQLite exceptions
  * to technical domain exceptions.
- * 
+ *
  * DataSources throw technical exceptions, which are then caught by Repositories
  * and mapped to domain errors (ROP).
  */
 abstract class BaseLocalDataSource(
-    protected val dispatcher: CoroutineDispatcher
+    protected val dispatcher: CoroutineDispatcher,
 ) {
 
     /**
@@ -33,7 +33,7 @@ abstract class BaseLocalDataSource(
      * @throws CacheException when cache operation fails
      */
     protected suspend fun <T> executeDatabaseCall(
-        block: suspend () -> T
+        block: suspend () -> T,
     ): T = try {
         withContext(dispatcher) { block() }
     } catch (e: CancellationException) {
@@ -45,15 +45,16 @@ abstract class BaseLocalDataSource(
     /**
      * Translates SQLite and other local storage exceptions to technical domain exceptions.
      */
-    private fun translateToTechnicalException(throwable: Throwable): DataLayerException {
-        return when (throwable) {
-            is DataLayerException -> throwable
-            is SQLiteConstraintException -> DatabaseConstraintException(cause = throwable)
-            is SQLiteException -> DatabaseException(cause = throwable)
-            else -> DatabaseException(
-                message = throwable.message ?: "Unknown database error",
-                cause = throwable
-            )
-        }
+    private fun translateToTechnicalException(throwable: Throwable): DataLayerException = when (throwable) {
+        is DataLayerException -> throwable
+
+        is SQLiteConstraintException -> DatabaseConstraintException(cause = throwable)
+
+        is SQLiteException -> DatabaseException(cause = throwable)
+
+        else -> DatabaseException(
+            message = throwable.message ?: "Unknown database error",
+            cause = throwable,
+        )
     }
 }

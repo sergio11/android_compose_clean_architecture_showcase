@@ -1,14 +1,14 @@
 package com.dreamsoftware.simpsonsexplorer.core.data.repository
 
+import com.dreamsoftware.simpsonsexplorer.core.data.datasource.CachedData
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.LocalDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.MemoryDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.RemoteDataSource
-import com.dreamsoftware.simpsonsexplorer.core.data.datasource.CachedData
-import com.dreamsoftware.simpsonsexplorer.core.domain.network.NetworkStatus
 import com.dreamsoftware.simpsonsexplorer.core.data.policy.CachePolicy
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.Result
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Character
+import com.dreamsoftware.simpsonsexplorer.core.domain.network.NetworkStatus
 import com.dreamsoftware.simpsonsexplorer.core.domain.repository.CharacterRepository
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
@@ -67,7 +67,7 @@ class CharacterRepositoryImplTest {
             occupation = "Housewife",
             gender = "Female",
             imageUrl = "https://example.com/marge.png",
-        )
+        ),
     )
 
     @Before
@@ -78,7 +78,7 @@ class CharacterRepositoryImplTest {
             localDataSource,
             memoryDataSource,
             cachePolicy,
-            networkStatus
+            networkStatus,
         )
     }
 

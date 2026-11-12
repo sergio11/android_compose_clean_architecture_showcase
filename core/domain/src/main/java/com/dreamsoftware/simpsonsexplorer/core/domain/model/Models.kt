@@ -11,7 +11,7 @@ data class Character(
     val gender: String,
     val age: Int? = null,
     val imageUrl: String = "",
-    val phrases: List<String> = emptyList()
+    val phrases: List<String> = emptyList(),
 )
 
 /**
@@ -24,5 +24,5 @@ data class Episode(
     val season: Int,
     val episodeNumber: Int,
     val airDate: String,
-    val imageUrl: String = ""
+    val imageUrl: String = "",
 )

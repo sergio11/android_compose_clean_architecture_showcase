@@ -7,7 +7,7 @@ package com.dreamsoftware.simpsonsexplorer.core.data.exception
  */
 abstract class DataLayerException(
     message: String,
-    cause: Throwable? = null
+    cause: Throwable? = null,
 ) : Exception(message, cause)
 
 // ==================== NETWORK EXCEPTIONS ====================
@@ -18,7 +18,7 @@ abstract class DataLayerException(
  */
 abstract class NetworkException(
     message: String,
-    cause: Throwable? = null
+    cause: Throwable? = null,
 ) : DataLayerException(message, cause)
 
 /**
@@ -26,7 +26,7 @@ abstract class NetworkException(
  */
 class NetworkUnavailableException(
     message: String = "Network connection is not available",
-    cause: Throwable? = null
+    cause: Throwable? = null,
 ) : NetworkException(message, cause)
 
 /**
@@ -34,7 +34,7 @@ class NetworkUnavailableException(
  */
 class UnauthorizedException(
     message: String = "Authentication failed",
-    cause: Throwable? = null
+    cause: Throwable? = null,
 ) : NetworkException(message, cause)
 
 /**
@@ -42,7 +42,7 @@ class UnauthorizedException(
  */
 class NotFoundException(
     message: String = "Resource not found",
-    cause: Throwable? = null
+    cause: Throwable? = null,
 ) : NetworkException(message, cause)
 
 /**
@@ -51,7 +51,7 @@ class NotFoundException(
 class ServerErrorException(
     message: String = "Server error occurred",
     val httpCode: Int,
-    cause: Throwable? = null
+    cause: Throwable? = null,
 ) : NetworkException(message, cause)
 
 /**
@@ -60,7 +60,7 @@ class ServerErrorException(
 class HttpException(
     message: String = "HTTP error occurred",
     val httpCode: Int,
-    cause: Throwable? = null
+    cause: Throwable? = null,
 ) : NetworkException(message, cause)
 
 /**
@@ -68,7 +68,7 @@ class HttpException(
  */
 class NetworkTimeoutException(
     message: String = "Network request timed out",
-    cause: Throwable? = null
+    cause: Throwable? = null,
 ) : NetworkException(message, cause)
 
 // ==================== LOCAL/DATABASE EXCEPTIONS ====================
@@ -79,7 +79,7 @@ class NetworkTimeoutException(
  */
 abstract class LocalStorageException(
     message: String,
-    cause: Throwable? = null
+    cause: Throwable? = null,
 ) : DataLayerException(message, cause)
 
 /**
@@ -87,7 +87,7 @@ abstract class LocalStorageException(
  */
 class DatabaseException(
     message: String = "Database operation failed",
-    cause: Throwable? = null
+    cause: Throwable? = null,
 ) : LocalStorageException(message, cause)
 
 /**
@@ -95,7 +95,7 @@ class DatabaseException(
  */
 class LocalDataNotFoundException(
     message: String = "Data not found in local storage",
-    cause: Throwable? = null
+    cause: Throwable? = null,
 ) : LocalStorageException(message, cause)
 
 /**
@@ -103,7 +103,7 @@ class LocalDataNotFoundException(
  */
 class DatabaseConstraintException(
     message: String = "Database constraint violated",
-    cause: Throwable? = null
+    cause: Throwable? = null,
 ) : LocalStorageException(message, cause)
 
 /**
@@ -111,7 +111,7 @@ class DatabaseConstraintException(
  */
 class CacheException(
     message: String = "Cache operation failed",
-    cause: Throwable? = null
+    cause: Throwable? = null,
 ) : LocalStorageException(message, cause)
 
 // ==================== MAPPING/PARSING EXCEPTIONS ====================
@@ -121,5 +121,5 @@ class CacheException(
  */
 class DataMappingException(
     message: String = "Failed to map data",
-    cause: Throwable? = null
+    cause: Throwable? = null,
 ) : DataLayerException(message, cause)

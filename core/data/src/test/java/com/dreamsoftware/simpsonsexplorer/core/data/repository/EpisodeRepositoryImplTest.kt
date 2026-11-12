@@ -1,14 +1,14 @@
 package com.dreamsoftware.simpsonsexplorer.core.data.repository
 
+import com.dreamsoftware.simpsonsexplorer.core.data.datasource.CachedData
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.LocalDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.MemoryDataSource
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.RemoteDataSource
-import com.dreamsoftware.simpsonsexplorer.core.data.datasource.CachedData
-import com.dreamsoftware.simpsonsexplorer.core.domain.network.NetworkStatus
 import com.dreamsoftware.simpsonsexplorer.core.data.policy.CachePolicy
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.Result
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Episode
+import com.dreamsoftware.simpsonsexplorer.core.domain.network.NetworkStatus
 import com.dreamsoftware.simpsonsexplorer.core.domain.repository.EpisodeRepository
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
@@ -67,7 +67,7 @@ class EpisodeRepositoryImplTest {
             season = 1,
             episodeNumber = 2,
             airDate = "1990-01-14",
-        )
+        ),
     )
 
     @Before
@@ -78,7 +78,7 @@ class EpisodeRepositoryImplTest {
             localDataSource,
             memoryDataSource,
             cachePolicy,
-            networkStatus
+            networkStatus,
         )
     }
 

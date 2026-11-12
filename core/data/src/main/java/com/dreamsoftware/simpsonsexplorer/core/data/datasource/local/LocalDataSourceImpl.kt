@@ -22,14 +22,15 @@ import javax.inject.Singleton
 class LocalDataSourceImpl @Inject constructor(
     private val characterDao: CharacterDao,
     private val episodeDao: EpisodeDao,
-    @IoDispatcher dispatcher: CoroutineDispatcher
-) : BaseLocalDataSource(dispatcher), LocalDataSource {
+    @IoDispatcher dispatcher: CoroutineDispatcher,
+) : BaseLocalDataSource(dispatcher),
+    LocalDataSource {
 
     override suspend fun getAllCharacters(): CachedData<List<Character>>? = executeDatabaseCall {
         characterDao.getAllCharacters().takeIf { it.isNotEmpty() }?.let { characters ->
             CachedData(
                 data = characters.map { it.toDomain() },
-                lastUpdated = characters.maxOfOrNull { it.lastUpdated } ?: 0L
+                lastUpdated = characters.maxOfOrNull { it.lastUpdated } ?: 0L,
             )
         }
     }
@@ -38,7 +39,7 @@ class LocalDataSourceImpl @Inject constructor(
         characterDao.getCharacterById(id)?.let { character ->
             CachedData(
                 data = character.toDomain(),
-                lastUpdated = character.lastUpdated
+                lastUpdated = character.lastUpdated,
             )
         }
     }
@@ -51,9 +52,9 @@ class LocalDataSourceImpl @Inject constructor(
             characters.map { character ->
                 character.toEntity().copy(
                     isFavorite = character.id in favoriteIds,
-                    lastUpdated = currentTime
+                    lastUpdated = currentTime,
                 )
-            }
+            },
         )
     }
 
@@ -69,7 +70,7 @@ class LocalDataSourceImpl @Inject constructor(
         episodeDao.getAllEpisodes().takeIf { it.isNotEmpty() }?.let { episodes ->
             CachedData(
                 data = episodes.map { it.toDomain() },
-                lastUpdated = episodes.maxOfOrNull { it.lastUpdated } ?: 0L
+                lastUpdated = episodes.maxOfOrNull { it.lastUpdated } ?: 0L,
             )
         }
     }
@@ -78,7 +79,7 @@ class LocalDataSourceImpl @Inject constructor(
         episodeDao.getEpisodeById(id)?.let { episode ->
             CachedData(
                 data = episode.toDomain(),
-                lastUpdated = episode.lastUpdated
+                lastUpdated = episode.lastUpdated,
             )
         }
     }
@@ -86,7 +87,7 @@ class LocalDataSourceImpl @Inject constructor(
     override suspend fun saveEpisodes(episodes: List<Episode>) = executeDatabaseCall {
         val currentTime = System.currentTimeMillis()
         episodeDao.insertEpisodes(
-            episodes.map { it.toEntity().copy(lastUpdated = currentTime) }
+            episodes.map { it.toEntity().copy(lastUpdated = currentTime) },
         )
     }
 }

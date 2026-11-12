@@ -13,9 +13,8 @@ import javax.inject.Inject
  */
 class SyncEpisodesUseCase @Inject constructor(
     private val episodeRepository: EpisodeRepository,
-    @IoDispatcher override val dispatcher: CoroutineDispatcher
+    @IoDispatcher override val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<Unit, Unit>() {
 
-    override suspend fun execute(params: Unit): Result<Unit, DomainError> =
-        episodeRepository.syncEpisodes()
+    override suspend fun execute(params: Unit): Result<Unit, DomainError> = episodeRepository.syncEpisodes()
 }

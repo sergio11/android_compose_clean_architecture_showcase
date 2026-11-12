@@ -29,7 +29,7 @@ class GetEpisodeDetailUseCaseTest {
         description = "Homer discovers he won't be getting a Christmas bonus.",
         season = 1,
         episodeNumber = 1,
-        airDate = "1989-12-17"
+        airDate = "1989-12-17",
     )
 
     @Before

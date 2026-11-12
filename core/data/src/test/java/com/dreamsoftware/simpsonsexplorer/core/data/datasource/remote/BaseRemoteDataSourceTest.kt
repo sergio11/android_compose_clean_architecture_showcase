@@ -12,10 +12,10 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import retrofit2.HttpException as RetrofitHttpException
 import retrofit2.Response
 import java.io.IOException
 import java.net.SocketTimeoutException
+import retrofit2.HttpException as RetrofitHttpException
 
 /**
  * Tests for BaseRemoteDataSource
@@ -28,16 +28,12 @@ class BaseRemoteDataSourceTest {
     private lateinit var baseRemoteDataSource: TestBaseRemoteDataSource
 
     private class TestBaseRemoteDataSource(
-        dispatcher: CoroutineDispatcher
+        dispatcher: CoroutineDispatcher,
     ) : BaseRemoteDataSource(dispatcher) {
 
-        suspend fun testExecuteRemoteCall(block: suspend () -> String): String {
-            return executeRemoteCall(block)
-        }
+        suspend fun testExecuteRemoteCall(block: suspend () -> String): String = executeRemoteCall(block)
 
-        suspend fun testExecuteRemoteCallOrThrow(block: suspend () -> String?): String {
-            return executeRemoteCallOrThrow(block)
-        }
+        suspend fun testExecuteRemoteCallOrThrow(block: suspend () -> String?): String = executeRemoteCallOrThrow(block)
     }
 
     @Before

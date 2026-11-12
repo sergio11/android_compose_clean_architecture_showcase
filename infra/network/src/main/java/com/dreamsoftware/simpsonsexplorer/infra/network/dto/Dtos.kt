@@ -3,6 +3,8 @@ package com.dreamsoftware.simpsonsexplorer.infra.network.dto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 
+private const val UNKNOWN = "Unknown"
+
 /**
  * Character payload returned by https://thesimpsonsapi.com/api/characters.
  */
@@ -10,13 +12,13 @@ import kotlinx.serialization.Serializable
 data class CharacterDto(
     val id: Int,
     val name: String,
-    val status: String = "Unknown",
-    val occupation: String = "Unknown",
-    val gender: String = "Unknown",
+    val status: String = UNKNOWN,
+    val occupation: String = UNKNOWN,
+    val gender: String = UNKNOWN,
     val age: Int? = null,
     @SerialName("portrait_path") val portraitPath: String = "",
     val description: String = "",
-    val phrases: List<String> = emptyList()
+    val phrases: List<String> = emptyList(),
 )
 
 /**
@@ -30,7 +32,7 @@ data class EpisodeDto(
     val season: Int,
     @SerialName("episode_number") val episodeNumber: Int,
     val airdate: String = "",
-    @SerialName("image_path") val imagePath: String = ""
+    @SerialName("image_path") val imagePath: String = "",
 )
 
 /**
@@ -40,5 +42,5 @@ data class EpisodeDto(
 data class PaginatedResponse<T>(
     val count: Int = 0,
     val pages: Int = 0,
-    val results: List<T> = emptyList()
+    val results: List<T> = emptyList(),
 )

@@ -30,12 +30,10 @@ class BaseLocalDataSourceTest {
     private lateinit var baseLocalDataSource: TestBaseLocalDataSource
 
     private class TestBaseLocalDataSource(
-        dispatcher: CoroutineDispatcher
+        dispatcher: CoroutineDispatcher,
     ) : BaseLocalDataSource(dispatcher) {
 
-        suspend fun testExecuteDatabaseCall(block: suspend () -> String): String {
-            return executeDatabaseCall(block)
-        }
+        suspend fun testExecuteDatabaseCall(block: suspend () -> String): String = executeDatabaseCall(block)
     }
 
     @Before
@@ -120,7 +118,7 @@ class BaseLocalDataSourceTest {
 
         // Then - advance dispatcher to complete the coroutine
         testDispatcher.scheduler.advanceUntilIdle()
-        
+
         assertTrue(executedOnDispatcher)
     }
 }

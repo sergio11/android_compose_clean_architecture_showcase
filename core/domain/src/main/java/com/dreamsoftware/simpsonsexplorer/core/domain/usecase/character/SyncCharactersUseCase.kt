@@ -13,9 +13,8 @@ import javax.inject.Inject
  */
 class SyncCharactersUseCase @Inject constructor(
     private val characterRepository: CharacterRepository,
-    @IoDispatcher override val dispatcher: CoroutineDispatcher
+    @IoDispatcher override val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<Unit, Unit>() {
 
-    override suspend fun execute(params: Unit): Result<Unit, DomainError> =
-        characterRepository.syncCharacters()
+    override suspend fun execute(params: Unit): Result<Unit, DomainError> = characterRepository.syncCharacters()
 }

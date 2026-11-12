@@ -23,18 +23,18 @@ abstract class DataSourceModule {
     @Binds
     @Singleton
     abstract fun bindRemoteDataSource(
-        impl: RemoteDataSourceImpl
+        impl: RemoteDataSourceImpl,
     ): RemoteDataSource
 
     @Binds
     @Singleton
     abstract fun bindLocalDataSource(
-        impl: LocalDataSourceImpl
+        impl: LocalDataSourceImpl,
     ): LocalDataSource
 
     @Binds
     @Singleton
     abstract fun bindMemoryDataSource(
-        impl: MemoryDataSourceImpl
+        impl: MemoryDataSourceImpl,
     ): MemoryDataSource
 }

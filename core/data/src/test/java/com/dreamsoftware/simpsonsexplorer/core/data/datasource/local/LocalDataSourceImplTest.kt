@@ -40,7 +40,7 @@ class LocalDataSourceImplTest {
         name = "Homer Simpson",
         status = "Alive",
         occupation = "Safety Inspector",
-        gender = "Male"
+        gender = "Male",
     )
 
     private val marge = Character(
@@ -48,7 +48,7 @@ class LocalDataSourceImplTest {
         name = "Marge Simpson",
         status = "Alive",
         occupation = "Homemaker",
-        gender = "Female"
+        gender = "Female",
     )
 
     @Before
@@ -66,8 +66,8 @@ class LocalDataSourceImplTest {
                 status = homer.status,
                 occupation = homer.occupation,
                 gender = homer.gender,
-                isFavorite = true
-            )
+                isFavorite = true,
+            ),
         )
         val inserted = slot<List<CharacterEntity>>()
         coEvery { characterDao.insertCharacters(capture(inserted)) } just runs
@@ -89,7 +89,7 @@ class LocalDataSourceImplTest {
             description = "Christmas special",
             season = 1,
             episodeNumber = 1,
-            airDate = "1989-12-17"
+            airDate = "1989-12-17",
         )
 
         localDataSource.saveEpisodes(listOf(episode))
@@ -107,8 +107,8 @@ class LocalDataSourceImplTest {
                 status = homer.status,
                 occupation = homer.occupation,
                 gender = homer.gender,
-                isFavorite = true
-            )
+                isFavorite = true,
+            ),
         )
 
         val favorites = localDataSource.getFavoriteCharacters()

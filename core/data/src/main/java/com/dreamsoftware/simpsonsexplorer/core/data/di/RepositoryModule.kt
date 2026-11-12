@@ -17,12 +17,12 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindCharacterRepository(
-        impl: CharacterRepositoryImpl
+        impl: CharacterRepositoryImpl,
     ): CharacterRepository
 
     @Binds
     @Singleton
     abstract fun bindEpisodeRepository(
-        impl: EpisodeRepositoryImpl
+        impl: EpisodeRepositoryImpl,
     ): EpisodeRepository
 }

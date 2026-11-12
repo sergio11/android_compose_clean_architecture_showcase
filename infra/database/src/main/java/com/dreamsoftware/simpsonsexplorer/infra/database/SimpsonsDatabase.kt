@@ -10,7 +10,7 @@ import com.dreamsoftware.simpsonsexplorer.infra.database.entity.EpisodeEntity
 @Database(
     entities = [CharacterEntity::class, EpisodeEntity::class],
     version = 2,
-    exportSchema = false
+    exportSchema = false,
 )
 abstract class SimpsonsDatabase : RoomDatabase() {
     abstract fun characterDao(): CharacterDao

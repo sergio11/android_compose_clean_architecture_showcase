@@ -4,7 +4,6 @@ import com.dreamsoftware.simpsonsexplorer.core.domain.network.NetworkStatus
 import com.dreamsoftware.simpsonsexplorer.infra.network.SimpsonsApiService
 import com.dreamsoftware.simpsonsexplorer.infra.network.connectivity.NetworkStatusImpl
 import com.dreamsoftware.simpsonsexplorer.infra.network.interceptor.NetworkSimulationInterceptor
-import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -14,6 +13,7 @@ import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import retrofit2.Retrofit
+import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import javax.inject.Singleton
 
 @Module
@@ -31,7 +31,7 @@ abstract class NetworkModule {
         @Provides
         @Singleton
         fun provideOkHttpClient(
-            simulationInterceptor: NetworkSimulationInterceptor
+            simulationInterceptor: NetworkSimulationInterceptor,
         ): OkHttpClient = OkHttpClient.Builder()
             .addInterceptor(simulationInterceptor)
             .build()
@@ -46,7 +46,6 @@ abstract class NetworkModule {
 
         @Provides
         @Singleton
-        fun provideSimpsonsApiService(retrofit: Retrofit): SimpsonsApiService =
-            retrofit.create(SimpsonsApiService::class.java)
+        fun provideSimpsonsApiService(retrofit: Retrofit): SimpsonsApiService = retrofit.create(SimpsonsApiService::class.java)
     }
 }

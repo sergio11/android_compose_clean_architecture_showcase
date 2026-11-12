@@ -44,7 +44,7 @@ class GetEpisodesUseCaseTest {
             season = 1,
             episodeNumber = 2,
             airDate = "1990-01-14",
-        )
+        ),
     )
 
     @Before

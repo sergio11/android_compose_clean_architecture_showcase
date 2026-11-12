@@ -6,7 +6,7 @@ sealed class Result<out T, out E> {
 
     inline fun <R> fold(
         onSuccess: (T) -> R,
-        onFailure: (E) -> R
+        onFailure: (E) -> R,
     ): R = when (this) {
         is Success -> onSuccess(value)
         is Failure -> onFailure(error)
@@ -19,7 +19,7 @@ sealed class Result<out T, out E> {
 
     inline fun <R, EE> mapBoth(
         onSuccess: (T) -> R,
-        onFailure: (E) -> EE
+        onFailure: (E) -> EE,
     ): Result<R, EE> = when (this) {
         is Success -> Success(onSuccess(value))
         is Failure -> Failure(onFailure(error))
@@ -40,8 +40,7 @@ sealed class Result<out T, out E> {
     fun errorOrNull(): E? = (this as? Failure)?.error
 }
 
-inline fun <T, E, R> Result<T, E>.flatMap(transform: (T) -> Result<R, E>): Result<R, E> =
-    when (this) {
-        is Result.Success -> transform(value)
-        is Result.Failure -> this
-    }
+inline fun <T, E, R> Result<T, E>.flatMap(transform: (T) -> Result<R, E>): Result<R, E> = when (this) {
+    is Result.Success -> transform(value)
+    is Result.Failure -> this
+}

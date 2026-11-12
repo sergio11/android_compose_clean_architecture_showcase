@@ -30,7 +30,7 @@ class DataLayerExceptionsTest {
             CacheException(),
             CacheException("custom", cause),
             DataMappingException(),
-            DataMappingException("custom", cause)
+            DataMappingException("custom", cause),
         )
 
         exceptions.forEach { assertTrue(it is DataLayerException) }

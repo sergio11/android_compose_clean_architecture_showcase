@@ -30,6 +30,6 @@ class NetworkSimulationInterceptor @Inject constructor() : Interceptor {
 
     enum class NetworkErrorType {
         NO_CONNECTION,
-        TIMEOUT
+        TIMEOUT,
     }
 }

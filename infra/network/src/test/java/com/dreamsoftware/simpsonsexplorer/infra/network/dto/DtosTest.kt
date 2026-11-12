@@ -16,7 +16,7 @@ class DtosTest {
         age = 39,
         portraitPath = "/homer.png",
         description = "Loves donuts",
-        phrases = listOf("D'oh!")
+        phrases = listOf("D'oh!"),
     )
 
     private val episode = EpisodeDto(
@@ -26,13 +26,13 @@ class DtosTest {
         season = 1,
         episodeNumber = 1,
         airdate = "1989-12-17",
-        imagePath = "/episode.png"
+        imagePath = "/episode.png",
     )
 
     private val paginated = PaginatedResponse(
         count = 1,
         pages = 1,
-        results = listOf(character)
+        results = listOf(character),
     )
 
     @Test

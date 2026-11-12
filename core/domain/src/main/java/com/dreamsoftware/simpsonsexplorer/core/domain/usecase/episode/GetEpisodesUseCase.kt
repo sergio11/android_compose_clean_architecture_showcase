@@ -2,10 +2,10 @@ package com.dreamsoftware.simpsonsexplorer.core.domain.usecase.episode
 
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.Result
+import com.dreamsoftware.simpsonsexplorer.core.domain.di.IoDispatcher
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Episode
 import com.dreamsoftware.simpsonsexplorer.core.domain.repository.EpisodeRepository
 import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.BaseUseCase
-import com.dreamsoftware.simpsonsexplorer.core.domain.di.IoDispatcher
 import kotlinx.coroutines.CoroutineDispatcher
 import javax.inject.Inject
 
@@ -15,12 +15,10 @@ import javax.inject.Inject
  */
 class GetEpisodesUseCase @Inject constructor(
     private val episodeRepository: EpisodeRepository,
-    @IoDispatcher override val dispatcher: CoroutineDispatcher
+    @IoDispatcher override val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<Unit, List<Episode>>() {
 
-    override suspend fun execute(params: Unit): Result<List<Episode>, DomainError> {
-        return episodeRepository.getAllEpisodes()
-    }
+    override suspend fun execute(params: Unit): Result<List<Episode>, DomainError> = episodeRepository.getAllEpisodes()
 }
 
 /**
@@ -29,10 +27,8 @@ class GetEpisodesUseCase @Inject constructor(
  */
 class GetEpisodeDetailUseCase @Inject constructor(
     private val episodeRepository: EpisodeRepository,
-    @IoDispatcher override val dispatcher: CoroutineDispatcher
+    @IoDispatcher override val dispatcher: CoroutineDispatcher,
 ) : BaseUseCase<Int, Episode>() {
 
-    override suspend fun execute(params: Int): Result<Episode, DomainError> {
-        return episodeRepository.getEpisodeById(params)
-    }
+    override suspend fun execute(params: Int): Result<Episode, DomainError> = episodeRepository.getEpisodeById(params)
 }

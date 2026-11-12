@@ -36,12 +36,12 @@ class RemoteDataSourceImplTest {
         coEvery { apiService.getCharacters(1) } returns PaginatedResponse(
             count = 3,
             pages = 2,
-            results = listOf(characterDto(1), characterDto(2))
+            results = listOf(characterDto(1), characterDto(2)),
         )
         coEvery { apiService.getCharacters(2) } returns PaginatedResponse(
             count = 3,
             pages = 2,
-            results = listOf(characterDto(3))
+            results = listOf(characterDto(3)),
         )
 
         val characters = remoteDataSource.getCharacters(null)
@@ -56,7 +56,7 @@ class RemoteDataSourceImplTest {
         coEvery { apiService.getCharacters(3) } returns PaginatedResponse(
             count = 60,
             pages = 60,
-            results = listOf(characterDto(41), characterDto(42))
+            results = listOf(characterDto(41), characterDto(42)),
         )
 
         val characters = remoteDataSource.getCharacters(3)
@@ -71,12 +71,12 @@ class RemoteDataSourceImplTest {
         coEvery { apiService.getEpisodes(1) } returns PaginatedResponse(
             count = 2,
             pages = 2,
-            results = listOf(episodeDto(1))
+            results = listOf(episodeDto(1)),
         )
         coEvery { apiService.getEpisodes(2) } returns PaginatedResponse(
             count = 2,
             pages = 2,
-            results = listOf(episodeDto(2))
+            results = listOf(episodeDto(2)),
         )
 
         val episodes = remoteDataSource.getEpisodes(null)
@@ -90,7 +90,7 @@ class RemoteDataSourceImplTest {
         status = "Alive",
         occupation = "Unknown",
         gender = "Unknown",
-        portraitPath = "/character/$id.webp"
+        portraitPath = "/character/$id.webp",
     )
 
     private fun episodeDto(id: Int) = EpisodeDto(
@@ -100,6 +100,6 @@ class RemoteDataSourceImplTest {
         season = 1,
         episodeNumber = id,
         airdate = "1990-01-01",
-        imagePath = "/episode/$id.webp"
+        imagePath = "/episode/$id.webp",
     )
 }

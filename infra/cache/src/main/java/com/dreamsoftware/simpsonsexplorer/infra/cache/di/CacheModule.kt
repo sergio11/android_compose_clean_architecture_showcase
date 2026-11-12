@@ -15,7 +15,5 @@ object CacheModule {
 
     @Provides
     @Singleton
-    fun provideMemoryDataSource(): MemoryDataSource<String, Any> {
-        return MemoryDataSource(DEFAULT_CACHE_SIZE)
-    }
+    fun provideMemoryDataSource(): MemoryDataSource<String, Any> = MemoryDataSource(DEFAULT_CACHE_SIZE)
 }

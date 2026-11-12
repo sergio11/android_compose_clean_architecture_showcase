@@ -14,7 +14,7 @@ data class CharacterEntity(
     val imageUrl: String = "",
     val phrases: String = "",
     val isFavorite: Boolean = false,
-    val lastUpdated: Long = 0
+    val lastUpdated: Long = 0,
 )
 
 @Entity(tableName = "episodes")
@@ -26,5 +26,5 @@ data class EpisodeEntity(
     val episodeNumber: Int,
     val airDate: String,
     val imageUrl: String = "",
-    val lastUpdated: Long = 0
+    val lastUpdated: Long = 0,
 )

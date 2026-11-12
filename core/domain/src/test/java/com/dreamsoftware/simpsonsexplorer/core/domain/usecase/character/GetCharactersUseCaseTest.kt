@@ -4,18 +4,16 @@ import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.Result
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Character
 import com.dreamsoftware.simpsonsexplorer.core.domain.repository.CharacterRepository
-import com.dreamsoftware.simpsonsexplorer.core.domain.di.IoDispatcher
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
 import io.mockk.impl.annotations.MockK
-import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
-import kotlinx.coroutines.Dispatchers
 
 /**
  * Unit tests for GetCharactersUseCase
@@ -46,7 +44,7 @@ class GetCharactersUseCaseTest {
             occupation = "Housewife",
             gender = "Female",
             imageUrl = "https://example.com/marge.png",
-        )
+        ),
     )
 
     @Before

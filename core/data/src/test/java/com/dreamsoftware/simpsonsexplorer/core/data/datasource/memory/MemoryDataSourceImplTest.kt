@@ -2,7 +2,6 @@ package com.dreamsoftware.simpsonsexplorer.core.data.datasource.memory
 
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Character
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Episode
-import com.dreamsoftware.simpsonsexplorer.infra.cache.MemoryDataSource as InfraMemoryCache
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
@@ -12,6 +11,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
+import com.dreamsoftware.simpsonsexplorer.infra.cache.MemoryDataSource as InfraMemoryCache
 
 class MemoryDataSourceImplTest {
 
@@ -23,7 +23,7 @@ class MemoryDataSourceImplTest {
         name = "Homer Simpson",
         status = "Alive",
         occupation = "Safety Inspector",
-        gender = "Male"
+        gender = "Male",
     )
 
     private val episode = Episode(
@@ -32,7 +32,7 @@ class MemoryDataSourceImplTest {
         description = "Christmas special",
         season = 1,
         episodeNumber = 1,
-        airDate = "1989-12-17"
+        airDate = "1989-12-17",
     )
 
     @Before

@@ -21,8 +21,9 @@ import javax.inject.Singleton
 @Singleton
 class RemoteDataSourceImpl @Inject constructor(
     private val apiService: SimpsonsApiService,
-    @IoDispatcher dispatcher: CoroutineDispatcher
-) : BaseRemoteDataSource(dispatcher), RemoteDataSource {
+    @IoDispatcher dispatcher: CoroutineDispatcher,
+) : BaseRemoteDataSource(dispatcher),
+    RemoteDataSource {
 
     companion object {
         private const val FIRST_PAGE = 1
@@ -69,7 +70,7 @@ class RemoteDataSourceImpl @Inject constructor(
      */
     private suspend fun <T> fetchRemainingPages(
         totalPages: Int,
-        fetchPage: suspend (Int) -> List<T>
+        fetchPage: suspend (Int) -> List<T>,
     ): List<T> = coroutineScope {
         val results = mutableListOf<T>()
         (FIRST_PAGE + 1..totalPages)

@@ -24,8 +24,9 @@ class EpisodeRepositoryImpl @Inject constructor(
     private val localDataSource: LocalDataSource,
     private val memoryDataSource: MemoryDataSource,
     private val cachePolicy: CachePolicy,
-    private val networkStatus: NetworkStatus
-) : BaseRepository(), EpisodeRepository {
+    private val networkStatus: NetworkStatus,
+) : BaseRepository(),
+    EpisodeRepository {
 
     companion object {
         private const val ALL_EPISODES_KEY = "all_episodes"
@@ -57,6 +58,7 @@ class EpisodeRepositoryImpl @Inject constructor(
                 cacheMemory(ALL_EPISODES_KEY, remoteResult.value)
                 success(remoteResult.value)
             }
+
             is Result.Failure -> cachedData?.let {
                 cacheMemory(ALL_EPISODES_KEY, it.data)
                 success(it.data)
@@ -88,6 +90,7 @@ class EpisodeRepositoryImpl @Inject constructor(
                 cacheMemory(memoryKey, remoteResult.value)
                 success(remoteResult.value)
             }
+
             is Result.Failure -> cachedData?.let {
                 cacheMemory(memoryKey, it.data)
                 success(it.data)
@@ -95,13 +98,12 @@ class EpisodeRepositoryImpl @Inject constructor(
         }
     }
 
-    override suspend fun syncEpisodes(): Result<Unit, DomainError> =
-        executeRemote { remoteDataSource.getEpisodes() }
-            .onSuccess { episodes ->
-                executeLocal { localDataSource.saveEpisodes(episodes) }
-                cacheMemory(ALL_EPISODES_KEY, episodes)
-            }
-            .map { }
+    override suspend fun syncEpisodes(): Result<Unit, DomainError> = executeRemote { remoteDataSource.getEpisodes() }
+        .onSuccess { episodes ->
+            executeLocal { localDataSource.saveEpisodes(episodes) }
+            cacheMemory(ALL_EPISODES_KEY, episodes)
+        }
+        .map { }
 
     private suspend fun cacheMemory(key: String, value: Any) {
         executeMemoryPut { memoryDataSource.put(key, value) }

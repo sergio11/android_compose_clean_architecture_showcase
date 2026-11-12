@@ -16,7 +16,5 @@ object PolicyModule {
 
     @Provides
     @Singleton
-    fun provideCachePolicy(): CachePolicy {
-        return TtlCachePolicy(DEFAULT_TTL)
-    }
+    fun provideCachePolicy(): CachePolicy = TtlCachePolicy(DEFAULT_TTL)
 }

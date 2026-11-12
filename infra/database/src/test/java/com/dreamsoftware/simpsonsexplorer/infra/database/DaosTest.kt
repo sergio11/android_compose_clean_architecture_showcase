@@ -30,7 +30,7 @@ class DaosTest {
         age = 39,
         imageUrl = "https://example.com/homer.png",
         phrases = "D'oh!",
-        lastUpdated = 100L
+        lastUpdated = 100L,
     )
 
     private val episode = EpisodeEntity(
@@ -41,14 +41,14 @@ class DaosTest {
         episodeNumber = 1,
         airDate = "1989-12-17",
         imageUrl = "https://example.com/episode.png",
-        lastUpdated = 200L
+        lastUpdated = 200L,
     )
 
     @Before
     fun setUp() {
         database = Room.inMemoryDatabaseBuilder(
             RuntimeEnvironment.getApplication(),
-            SimpsonsDatabase::class.java
+            SimpsonsDatabase::class.java,
         ).allowMainThreadQueries().build()
     }
 

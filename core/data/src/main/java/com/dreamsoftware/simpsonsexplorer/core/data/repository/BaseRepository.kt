@@ -18,13 +18,11 @@ open class BaseRepository {
     protected fun <T> success(value: T): Result<T, DomainError> = Result.Success(value)
     protected fun <T> failure(error: DomainError): Result<T, DomainError> = Result.Failure(error)
 
-    protected fun <T> getFromMemory(key: String, memoryDataSource: MemoryDataSource): T? {
-        return try {
-            @Suppress("UNCHECKED_CAST")
-            memoryDataSource.get(key) as? T
-        } catch (_: Exception) {
-            null
-        }
+    protected fun <T> getFromMemory(key: String, memoryDataSource: MemoryDataSource): T? = try {
+        @Suppress("UNCHECKED_CAST")
+        memoryDataSource.get(key) as? T
+    } catch (_: Exception) {
+        null
     }
 
     protected suspend fun executeMemoryPut(block: suspend () -> Unit) {
@@ -35,20 +33,16 @@ open class BaseRepository {
         }
     }
 
-    protected suspend fun <T> executeLocal(block: suspend () -> T): Result<T, DomainError> {
-        return try {
-            Result.Success(block())
-        } catch (e: Exception) {
-            Result.Failure(e.toDomainError())
-        }
+    protected suspend fun <T> executeLocal(block: suspend () -> T): Result<T, DomainError> = try {
+        Result.Success(block())
+    } catch (e: Exception) {
+        Result.Failure(e.toDomainError())
     }
 
-    protected suspend fun <T> executeRemote(block: suspend () -> T): Result<T, DomainError> {
-        return try {
-            Result.Success(block())
-        } catch (e: Exception) {
-            Result.Failure(e.toDomainError())
-        }
+    protected suspend fun <T> executeRemote(block: suspend () -> T): Result<T, DomainError> = try {
+        Result.Success(block())
+    } catch (e: Exception) {
+        Result.Failure(e.toDomainError())
     }
 
     protected fun Throwable.toDomainError(): DomainError = when (this) {

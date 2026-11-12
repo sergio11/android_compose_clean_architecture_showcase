@@ -29,8 +29,8 @@ class GetFavoritesUseCaseTest {
             name = "Homer Simpson",
             status = "Alive",
             occupation = "Safety Inspector",
-            gender = "Male"
-        )
+            gender = "Male",
+        ),
     )
 
     @Before

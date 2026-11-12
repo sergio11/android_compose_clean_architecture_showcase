@@ -4,19 +4,19 @@ import com.dreamsoftware.simpsonsexplorer.core.data.exception.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.withContext
-import retrofit2.HttpException as RetrofitHttpException
 import java.io.IOException
 import java.net.SocketTimeoutException
+import retrofit2.HttpException as RetrofitHttpException
 
 /**
  * Base class for remote DataSources providing centralized dispatcher management
  * and exception translation to technical exceptions.
- * 
+ *
  * DataSources throw technical exceptions, which are then caught by Repositories
  * and mapped to domain errors (ROP).
  */
 abstract class BaseRemoteDataSource(
-    protected val dispatcher: CoroutineDispatcher
+    protected val dispatcher: CoroutineDispatcher,
 ) {
 
     /**
@@ -34,7 +34,7 @@ abstract class BaseRemoteDataSource(
      * @throws DataMappingException when data parsing fails
      */
     protected suspend fun <T> executeRemoteCall(
-        block: suspend () -> T
+        block: suspend () -> T,
     ): T = try {
         withContext(dispatcher) { block() }
     } catch (e: CancellationException) {
@@ -56,7 +56,7 @@ abstract class BaseRemoteDataSource(
      * @throws NetworkTimeoutException when request times out
      */
     protected suspend fun <T> executeRemoteCallOrThrow(
-        block: suspend () -> T?
+        block: suspend () -> T?,
     ): T = try {
         withContext(dispatcher) { block() ?: throw NotFoundException("Resource not found") }
     } catch (e: CancellationException) {
@@ -69,34 +69,43 @@ abstract class BaseRemoteDataSource(
      * Translates infrastructure exceptions to technical domain exceptions.
      * This provides a clean abstraction over the specific libraries used.
      */
-    private fun translateToTechnicalException(throwable: Throwable): DataLayerException {
-        return when (throwable) {
-            is DataLayerException -> throwable
-            is SocketTimeoutException -> NetworkTimeoutException(cause = throwable)
-            is IOException -> NetworkUnavailableException(cause = throwable)
-            is RetrofitHttpException -> translateHttpException(throwable)
-            else -> HttpException(
-                message = throwable.message ?: "Unknown network error",
-                httpCode = -1,
-                cause = throwable
-            )
-        }
+    private fun translateToTechnicalException(throwable: Throwable): DataLayerException = when (throwable) {
+        is DataLayerException -> throwable
+
+        is SocketTimeoutException -> NetworkTimeoutException(cause = throwable)
+
+        is IOException -> NetworkUnavailableException(cause = throwable)
+
+        is RetrofitHttpException -> translateHttpException(throwable)
+
+        else -> HttpException(
+            message = throwable.message ?: "Unknown network error",
+            httpCode = -1,
+            cause = throwable,
+        )
     }
 
-    private fun translateHttpException(e: RetrofitHttpException): NetworkException {
-        return when (e.code()) {
-            401 -> UnauthorizedException(cause = e)
-            404 -> NotFoundException(cause = e)
-            in 500..599 -> ServerErrorException(
-                httpCode = e.code(),
-                message = "Server error: ${e.code()}",
-                cause = e
-            )
-            else -> HttpException(
-                httpCode = e.code(),
-                message = "HTTP error: ${e.code()}",
-                cause = e
-            )
-        }
+    private fun translateHttpException(e: RetrofitHttpException): NetworkException = when (e.code()) {
+        HTTP_UNAUTHORIZED -> UnauthorizedException(cause = e)
+
+        HTTP_NOT_FOUND -> NotFoundException(cause = e)
+
+        in HTTP_SERVER_ERROR_RANGE -> ServerErrorException(
+            httpCode = e.code(),
+            message = "Server error: ${e.code()}",
+            cause = e,
+        )
+
+        else -> HttpException(
+            httpCode = e.code(),
+            message = "HTTP error: ${e.code()}",
+            cause = e,
+        )
+    }
+
+    private companion object {
+        const val HTTP_UNAUTHORIZED = 401
+        const val HTTP_NOT_FOUND = 404
+        val HTTP_SERVER_ERROR_RANGE = 500..599
     }
 }

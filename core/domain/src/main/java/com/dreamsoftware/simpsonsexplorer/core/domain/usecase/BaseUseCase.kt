@@ -20,7 +20,7 @@ abstract class BaseUseCase<in Params, out T> {
     suspend operator fun invoke(
         params: Params,
         onSuccess: (T) -> Unit,
-        onFailure: (DomainError) -> Unit
+        onFailure: (DomainError) -> Unit,
     ) {
         withContext(dispatcher) {
             execute(params).fold(onSuccess, onFailure)

@@ -50,7 +50,7 @@ class SearchCharactersUseCaseTest {
             occupation = "Student",
             gender = "Male",
             imageUrl = "https://example.com/bart.png",
-        )
+        ),
     )
 
     @Before

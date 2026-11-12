@@ -15,7 +15,7 @@ interface SimpsonsApiService {
 
     @GET("characters")
     suspend fun getCharacters(
-        @Query("page") page: Int? = null
+        @Query("page") page: Int? = null,
     ): PaginatedResponse<CharacterDto>
 
     @GET("characters/{id}")
@@ -23,7 +23,7 @@ interface SimpsonsApiService {
 
     @GET("episodes")
     suspend fun getEpisodes(
-        @Query("page") page: Int? = null
+        @Query("page") page: Int? = null,
     ): PaginatedResponse<EpisodeDto>
 
     @GET("episodes/{id}")

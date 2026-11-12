@@ -27,7 +27,8 @@ class SimpsonsDatabaseTest {
     fun createDb() {
         val context = ApplicationProvider.getApplicationContext<Context>()
         db = Room.inMemoryDatabaseBuilder(
-            context, SimpsonsDatabase::class.java
+            context,
+            SimpsonsDatabase::class.java,
         ).build()
         characterDao = db.characterDao()
     }
@@ -51,7 +52,7 @@ class SimpsonsDatabaseTest {
             imageUrl = "https://example.com/homer.png",
             phrases = "D'oh!,Mmm...",
             isFavorite = false,
-            lastUpdated = System.currentTimeMillis()
+            lastUpdated = System.currentTimeMillis(),
         )
         characterDao.insertCharacters(listOf(character))
         val byName = characterDao.getAllCharacters()
@@ -70,11 +71,11 @@ class SimpsonsDatabaseTest {
             imageUrl = "https://example.com/homer.png",
             phrases = "D'oh!",
             isFavorite = false,
-            lastUpdated = System.currentTimeMillis()
+            lastUpdated = System.currentTimeMillis(),
         )
         characterDao.insertCharacters(listOf(character))
         characterDao.updateFavoriteStatus(1, true)
-        
+
         val updated = characterDao.getCharacterById(1)
         assertTrue(updated?.isFavorite == true)
     }

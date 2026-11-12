@@ -10,8 +10,7 @@ import com.dreamsoftware.simpsonsexplorer.infra.network.dto.EpisodeDto
 private const val IMAGE_BASE_URL = "https://cdn.thesimpsonsapi.com/500"
 private const val PHRASES_DELIMITER = "\u001F"
 
-private fun buildImageUrl(path: String): String =
-    if (path.isBlank()) "" else "$IMAGE_BASE_URL$path"
+private fun buildImageUrl(path: String): String = if (path.isBlank()) "" else "$IMAGE_BASE_URL$path"
 
 fun CharacterDto.toDomain() = Character(
     id = id,
@@ -21,7 +20,7 @@ fun CharacterDto.toDomain() = Character(
     gender = gender,
     age = age,
     imageUrl = buildImageUrl(portraitPath),
-    phrases = phrases
+    phrases = phrases,
 )
 
 fun CharacterDto.toEntity(lastUpdated: Long = 0) = CharacterEntity(
@@ -33,7 +32,7 @@ fun CharacterDto.toEntity(lastUpdated: Long = 0) = CharacterEntity(
     age = age,
     imageUrl = buildImageUrl(portraitPath),
     phrases = phrases.joinToString(PHRASES_DELIMITER),
-    lastUpdated = lastUpdated
+    lastUpdated = lastUpdated,
 )
 
 fun CharacterEntity.toDomain() = Character(
@@ -47,7 +46,7 @@ fun CharacterEntity.toDomain() = Character(
     phrases = phrases
         .takeIf { it.isNotBlank() }
         ?.split(PHRASES_DELIMITER)
-        ?: emptyList()
+        ?: emptyList(),
 )
 
 fun Character.toEntity(lastUpdated: Long = 0) = CharacterEntity(
@@ -59,7 +58,7 @@ fun Character.toEntity(lastUpdated: Long = 0) = CharacterEntity(
     age = age,
     imageUrl = imageUrl,
     phrases = phrases.joinToString(PHRASES_DELIMITER),
-    lastUpdated = lastUpdated
+    lastUpdated = lastUpdated,
 )
 
 fun EpisodeDto.toDomain() = Episode(
@@ -69,7 +68,7 @@ fun EpisodeDto.toDomain() = Episode(
     season = season,
     episodeNumber = episodeNumber,
     airDate = airdate,
-    imageUrl = buildImageUrl(imagePath)
+    imageUrl = buildImageUrl(imagePath),
 )
 
 fun EpisodeDto.toEntity(lastUpdated: Long = 0) = EpisodeEntity(
@@ -80,7 +79,7 @@ fun EpisodeDto.toEntity(lastUpdated: Long = 0) = EpisodeEntity(
     episodeNumber = episodeNumber,
     airDate = airdate,
     imageUrl = buildImageUrl(imagePath),
-    lastUpdated = lastUpdated
+    lastUpdated = lastUpdated,
 )
 
 fun EpisodeEntity.toDomain() = Episode(
@@ -90,7 +89,7 @@ fun EpisodeEntity.toDomain() = Episode(
     season = season,
     episodeNumber = episodeNumber,
     airDate = airDate,
-    imageUrl = imageUrl
+    imageUrl = imageUrl,
 )
 
 fun Episode.toEntity(lastUpdated: Long = 0) = EpisodeEntity(
@@ -101,5 +100,5 @@ fun Episode.toEntity(lastUpdated: Long = 0) = EpisodeEntity(
     episodeNumber = episodeNumber,
     airDate = airDate,
     imageUrl = imageUrl,
-    lastUpdated = lastUpdated
+    lastUpdated = lastUpdated,
 )

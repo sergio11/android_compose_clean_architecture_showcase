@@ -3,13 +3,13 @@ package com.dreamsoftware.simpsonsexplorer.core.data.datasource.memory
 import com.dreamsoftware.simpsonsexplorer.core.data.datasource.MemoryDataSource
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Character
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Episode
-import com.dreamsoftware.simpsonsexplorer.infra.cache.MemoryDataSource as InfraMemoryCache
 import javax.inject.Inject
 import javax.inject.Singleton
+import com.dreamsoftware.simpsonsexplorer.infra.cache.MemoryDataSource as InfraMemoryCache
 
 @Singleton
 class MemoryDataSourceImpl @Inject constructor(
-    private val cache: InfraMemoryCache<String, Any>
+    private val cache: InfraMemoryCache<String, Any>,
 ) : MemoryDataSource {
 
     companion object {
@@ -34,9 +34,7 @@ class MemoryDataSourceImpl @Inject constructor(
         cache.put("$CHARACTERS_KEY_PREFIX$key", characters)
     }
 
-    override fun getCharacter(id: Int): Character? {
-        return cache.get("$CHARACTER_KEY_PREFIX$id") as? Character
-    }
+    override fun getCharacter(id: Int): Character? = cache.get("$CHARACTER_KEY_PREFIX$id") as? Character
 
     override fun putCharacter(character: Character) {
         cache.put("$CHARACTER_KEY_PREFIX${character.id}", character)
@@ -51,9 +49,7 @@ class MemoryDataSourceImpl @Inject constructor(
         cache.put("$EPISODES_KEY_PREFIX$key", episodes)
     }
 
-    override fun getEpisode(id: Int): Episode? {
-        return cache.get("$EPISODE_KEY_PREFIX$id") as? Episode
-    }
+    override fun getEpisode(id: Int): Episode? = cache.get("$EPISODE_KEY_PREFIX$id") as? Episode
 
     override fun putEpisode(episode: Episode) {
         cache.put("$EPISODE_KEY_PREFIX${episode.id}", episode)
