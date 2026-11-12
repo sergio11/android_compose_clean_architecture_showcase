@@ -35,5 +35,12 @@ out/
 SRS.txt
 .gemini/
 
+# Local CI/CD secrets (see .env.example)
+.env
+
+# Roborazzi scratch output (the committed goldens live in src/test/screenshots)
+**/build/intermediates/roborazzi/
+**/build/outputs/roborazzi/
+
 # GitHub Actions workflows (not tracked - CI managed externally)
 .github/workflows/

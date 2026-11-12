@@ -1,0 +1,111 @@
+credentials:
+  system:
+    domainCredentials:
+      - credentials:
+          - string:
+              scope: GLOBAL
+              id: "sonarqube-token"
+              secret: "${SONAR_TOKEN}"
+              description: "SonarQube Analysis Token"
+          - usernamePassword:
+              scope: GLOBAL
+              id: "github-credentials"
+              username: "${GITHUB_USERNAME}"
+              password: "${GITHUB_TOKEN}"
+              description: "GitHub Credentials"
+
+jenkins:
+  systemMessage: "Simpsons Explorer CI/CD - Android"
+  numExecutors: 2
+  mode: NORMAL
+  securityRealm:
+    local:
+      allowsSignup: false
+      users:
+        - id: "${JENKINS_ADMIN_USER}"
+          password: "${JENKINS_ADMIN_PASSWORD}"
+  authorizationStrategy:
+    globalMatrix:
+      entries:
+        - user:
+            name: "${JENKINS_ADMIN_USER}"
+            permissions:
+              - "Overall/Administer"
+        - group:
+            name: "authenticated"
+            permissions:
+              - "Overall/Read"
+              - "Job/Read"
+              - "View/Read"
+
+  crumbIssuer:
+    standard:
+      excludeClientIPFromCrumb: false
+
+  globalNodeProperties:
+    - envVars:
+        env:
+          - key: "ANDROID_SDK_ROOT"
+            value: "/opt/android-sdk-linux"
+          - key: "ANDROID_HOME"
+            value: "/opt/android-sdk-linux"
+
+jobs:
+  - script: |
+      pipelineJob('simpsons-explorer-build') {
+        definition {
+          cpsScm {
+            scm {
+              git {
+                remote {
+                  url('https://github.com/sergio11/test_simpson.git')
+                  credentials('github-credentials')
+                }
+                branch('*/main')
+              }
+            }
+            scriptPath('Jenkinsfile')
+          }
+        }
+        triggers {
+          githubPush()
+        }
+      }
+
+      multibranchPipelineJob('simpsons-explorer-multibranch') {
+        branchSources {
+          github {
+            id('simpsons-explorer')
+            repoOwner('sergio11')
+            repository('test_simpson')
+            scanCredentialsId('github-credentials')
+            buildOriginBranch(true)
+            buildOriginBranchWithPR(true)
+          }
+        }
+        orphanedItemStrategy {
+          discardOldItems {
+            numToKeep(10)
+          }
+        }
+      }
+
+tool:
+  gradle:
+    installations:
+      - name: "Gradle 9.9"
+        properties:
+          - installSource:
+              installers:
+                - gradleInstaller:
+                    id: "9.9"
+
+unclassified:
+  location:
+    url: http://localhost:8080/
+
+  sonarGlobalConfiguration:
+    installations:
+      - name: "SonarQube"
+        serverUrl: "http://sonarqube:9000"
+        credentialsId: "sonarqube-token"
