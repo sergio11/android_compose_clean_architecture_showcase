@@ -44,7 +44,7 @@ class FavoritesViewModelTest {
         status = "Alive",
         occupation = "Safety Inspector",
         gender = "Male",
-        imageUrl = "https://example.com/homer.png"
+        imageUrl = "https://example.com/homer.png",
     )
 
     @Before
@@ -53,7 +53,7 @@ class FavoritesViewModelTest {
         viewModel = FavoritesViewModel(
             getFavoritesUseCase,
             toggleFavoriteUseCase,
-            errorMessageMapper
+            errorMessageMapper,
         )
     }
 
@@ -66,7 +66,7 @@ class FavoritesViewModelTest {
             getFavoritesUseCase(
                 params = Unit,
                 onSuccess = capture(successSlot),
-                onFailure = any()
+                onFailure = any(),
             )
         } answers {
             successSlot.captured(favorites)
@@ -89,7 +89,7 @@ class FavoritesViewModelTest {
             getFavoritesUseCase(
                 params = Unit,
                 onSuccess = any(),
-                onFailure = capture(failureSlot)
+                onFailure = capture(failureSlot),
             )
         } answers {
             failureSlot.captured(error)
@@ -116,7 +116,7 @@ class FavoritesViewModelTest {
             toggleFavoriteUseCase(
                 params = any(),
                 onSuccess = capture(toggleSuccessSlot),
-                onFailure = any()
+                onFailure = any(),
             )
         } answers {
             toggleSuccessSlot.captured(Unit)

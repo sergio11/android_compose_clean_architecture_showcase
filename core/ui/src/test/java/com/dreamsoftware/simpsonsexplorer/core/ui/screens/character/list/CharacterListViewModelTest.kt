@@ -54,7 +54,7 @@ class CharacterListViewModelTest {
         status = "Alive",
         occupation = "Safety Inspector",
         gender = "Male",
-        imageUrl = "https://example.com/homer.png"
+        imageUrl = "https://example.com/homer.png",
     )
 
     @Before
@@ -65,7 +65,7 @@ class CharacterListViewModelTest {
             getFavoritesUseCase,
             syncCharactersUseCase,
             toggleFavoriteUseCase,
-            errorMessageMapper
+            errorMessageMapper,
         )
         coEvery { getFavoritesUseCase(Unit, any(), any()) } just runs
     }
@@ -79,7 +79,7 @@ class CharacterListViewModelTest {
             getCharactersUseCase(
                 params = Unit,
                 onSuccess = capture(successSlot),
-                onFailure = any()
+                onFailure = any(),
             )
         } answers {
             successSlot.captured(characters)
@@ -102,7 +102,7 @@ class CharacterListViewModelTest {
             getCharactersUseCase(
                 params = Unit,
                 onSuccess = any(),
-                onFailure = capture(failureSlot)
+                onFailure = capture(failureSlot),
             )
         } answers {
             failureSlot.captured(error)
@@ -147,7 +147,7 @@ class CharacterListViewModelTest {
             toggleFavoriteUseCase(
                 params = any(),
                 onSuccess = capture(toggleSuccessSlot),
-                onFailure = any()
+                onFailure = any(),
             )
         } answers {
             toggleSuccessSlot.captured(Unit)

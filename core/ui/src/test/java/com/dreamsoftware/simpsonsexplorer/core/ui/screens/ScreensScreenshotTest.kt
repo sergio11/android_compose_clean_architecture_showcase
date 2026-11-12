@@ -1,8 +1,6 @@
 package com.dreamsoftware.simpsonsexplorer.core.ui.screens
 
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onRoot
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.theme.SimpsonsExplorerTheme
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Character
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Episode
@@ -16,21 +14,15 @@ import com.dreamsoftware.simpsonsexplorer.core.ui.screens.episode.detail.Episode
 import com.dreamsoftware.simpsonsexplorer.core.ui.screens.episode.detail.EpisodeDetailState
 import com.dreamsoftware.simpsonsexplorer.core.ui.screens.episode.list.EpisodeListScreenContent
 import com.dreamsoftware.simpsonsexplorer.core.ui.screens.episode.list.EpisodeListState
-import com.github.takahirom.roborazzi.captureRoboImage
-import org.junit.Rule
+import com.dreamsoftware.simpsonsexplorer.core.ui.testing.ScreenshotTestBase
+import com.dreamsoftware.simpsonsexplorer.core.ui.testing.capture
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [33], qualifiers = "w360dp-h640dp-xhdpi")
-class ScreensScreenshotTest {
-
-    @get:Rule
-    val composeTestRule = createComposeRule()
+/**
+ * Goldens for every screen state in the Springfield Cartoon Pop redesign.
+ */
+class ScreensScreenshotTest : ScreenshotTestBase() {
 
     private val character = Character(
         id = 1,
@@ -40,7 +32,7 @@ class ScreensScreenshotTest {
         gender = "Male",
         age = 39,
         imageUrl = "",
-        phrases = listOf("D'oh!", "Mmm...")
+        phrases = listOf("D'oh!", "Mmm..."),
     )
 
     private val episode = Episode(
@@ -50,55 +42,32 @@ class ScreensScreenshotTest {
         season = 1,
         episodeNumber = 1,
         airDate = "1989-12-17",
-        imageUrl = ""
+        imageUrl = "",
     )
 
     @Test
     fun captureEpisodeList() {
-        composeTestRule.setContent {
-            SimpsonsExplorerTheme {
-                EpisodeListScreenContent(
-                    state = EpisodeListState(episodes = listOf(episode), isRefreshing = true),
-                    onRefresh = {},
-                    onEpisodeClick = {},
-                    snackbarHostState = SnackbarHostState()
-                )
-            }
-        }
-
-        composeTestRule.onRoot().captureRoboImage("screenshots/episode_list.png")
-    }
-
-    @Test
-    fun captureEpisodeListError() {
-        composeTestRule.setContent {
-            SimpsonsExplorerTheme {
-                EpisodeListScreenContent(
-                    state = EpisodeListState(error = "Something went wrong"),
-                    onRefresh = {},
-                    onEpisodeClick = {},
-                    snackbarHostState = SnackbarHostState()
-                )
-            }
-        }
-
-        composeTestRule.onRoot().captureRoboImage("screenshots/episode_list_error.png")
+        showEpisodeList(EpisodeListState(episodes = listOf(episode), isRefreshing = true))
+        composeTestRule.capture("episode_list")
     }
 
     @Test
     fun captureEpisodeListEmpty() {
-        composeTestRule.setContent {
-            SimpsonsExplorerTheme {
-                EpisodeListScreenContent(
-                    state = EpisodeListState(),
-                    onRefresh = {},
-                    onEpisodeClick = {},
-                    snackbarHostState = SnackbarHostState()
-                )
-            }
-        }
+        showEpisodeList(EpisodeListState())
+        composeTestRule.capture("episode_list_empty")
+    }
 
-        composeTestRule.onRoot().captureRoboImage("screenshots/episode_list_empty.png")
+    @Test
+    fun captureEpisodeListError() {
+        showEpisodeList(EpisodeListState(error = "Something went wrong"))
+        composeTestRule.capture("episode_list_error")
+    }
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w900dp-h1100dp-xhdpi")
+    fun captureEpisodeListTablet() {
+        showEpisodeList(EpisodeListState(episodes = listOf(episode)))
+        composeTestRule.capture("episode_list_tablet")
     }
 
     @Test
@@ -110,12 +79,11 @@ class ScreensScreenshotTest {
                     onBackClick = {},
                     onToggleFavorite = {},
                     onRetry = {},
-                    snackbarHostState = SnackbarHostState()
+                    snackbarHostState = SnackbarHostState(),
                 )
             }
         }
-
-        composeTestRule.onRoot().captureRoboImage("screenshots/character_detail.png")
+        composeTestRule.capture("character_detail")
     }
 
     @Test
@@ -127,12 +95,11 @@ class ScreensScreenshotTest {
                     onBackClick = {},
                     onToggleFavorite = {},
                     onRetry = {},
-                    snackbarHostState = SnackbarHostState()
+                    snackbarHostState = SnackbarHostState(),
                 )
             }
         }
-
-        composeTestRule.onRoot().captureRoboImage("screenshots/character_detail_error.png")
+        composeTestRule.capture("character_detail_error")
     }
 
     @Test
@@ -143,12 +110,26 @@ class ScreensScreenshotTest {
                     state = EpisodeDetailState(episode = episode),
                     onBackClick = {},
                     onRetry = {},
-                    snackbarHostState = SnackbarHostState()
+                    snackbarHostState = SnackbarHostState(),
                 )
             }
         }
+        composeTestRule.capture("episode_detail")
+    }
 
-        composeTestRule.onRoot().captureRoboImage("screenshots/episode_detail.png")
+    @Test
+    fun captureEpisodeDetailDark() {
+        composeTestRule.setContent {
+            SimpsonsExplorerTheme(darkTheme = true) {
+                EpisodeDetailScreenContent(
+                    state = EpisodeDetailState(episode = episode),
+                    onBackClick = {},
+                    onRetry = {},
+                    snackbarHostState = SnackbarHostState(),
+                )
+            }
+        }
+        composeTestRule.capture("episode_detail_dark")
     }
 
     @Test
@@ -159,12 +140,11 @@ class ScreensScreenshotTest {
                     state = EpisodeDetailState(error = "Not found"),
                     onBackClick = {},
                     onRetry = {},
-                    snackbarHostState = SnackbarHostState()
+                    snackbarHostState = SnackbarHostState(),
                 )
             }
         }
-
-        composeTestRule.onRoot().captureRoboImage("screenshots/episode_detail_error.png")
+        composeTestRule.capture("episode_detail_error")
     }
 
     @Test
@@ -176,12 +156,11 @@ class ScreensScreenshotTest {
                     onFavoriteClick = {},
                     onCharacterClick = {},
                     onRetry = {},
-                    snackbarHostState = SnackbarHostState()
+                    snackbarHostState = SnackbarHostState(),
                 )
             }
         }
-
-        composeTestRule.onRoot().captureRoboImage("screenshots/favorites.png")
+        composeTestRule.capture("favorites")
     }
 
     @Test
@@ -193,65 +172,56 @@ class ScreensScreenshotTest {
                     onFavoriteClick = {},
                     onCharacterClick = {},
                     onRetry = {},
-                    snackbarHostState = SnackbarHostState()
+                    snackbarHostState = SnackbarHostState(),
                 )
             }
         }
-
-        composeTestRule.onRoot().captureRoboImage("screenshots/favorites_empty.png")
+        composeTestRule.capture("favorites_empty")
     }
 
     @Test
     fun captureSearchResults() {
-        composeTestRule.setContent {
-            SimpsonsExplorerTheme {
-                SearchScreenContent(
-                    state = SearchState(query = "homer", results = listOf(character)),
-                    onQueryChange = {},
-                    onClearQuery = {},
-                    onCharacterClick = {},
-                    onBackClick = {},
-                    snackbarHostState = SnackbarHostState()
-                )
-            }
-        }
-
-        composeTestRule.onRoot().captureRoboImage("screenshots/search_results.png")
+        showSearch(SearchState(query = "homer", results = listOf(character)))
+        composeTestRule.capture("search_results")
     }
 
     @Test
     fun captureSearchPrompt() {
-        composeTestRule.setContent {
-            SimpsonsExplorerTheme {
-                SearchScreenContent(
-                    state = SearchState(),
-                    onQueryChange = {},
-                    onClearQuery = {},
-                    onCharacterClick = {},
-                    onBackClick = {},
-                    snackbarHostState = SnackbarHostState()
-                )
-            }
-        }
-
-        composeTestRule.onRoot().captureRoboImage("screenshots/search_prompt.png")
+        showSearch(SearchState())
+        composeTestRule.capture("search_prompt")
     }
 
     @Test
     fun captureSearchNoResults() {
+        showSearch(SearchState(query = "nobody"))
+        composeTestRule.capture("search_no_results")
+    }
+
+    private fun showEpisodeList(state: EpisodeListState) {
+        composeTestRule.setContent {
+            SimpsonsExplorerTheme {
+                EpisodeListScreenContent(
+                    state = state,
+                    onRefresh = {},
+                    onEpisodeClick = {},
+                    snackbarHostState = SnackbarHostState(),
+                )
+            }
+        }
+    }
+
+    private fun showSearch(state: SearchState) {
         composeTestRule.setContent {
             SimpsonsExplorerTheme {
                 SearchScreenContent(
-                    state = SearchState(query = "nobody"),
+                    state = state,
                     onQueryChange = {},
                     onClearQuery = {},
                     onCharacterClick = {},
                     onBackClick = {},
-                    snackbarHostState = SnackbarHostState()
+                    snackbarHostState = SnackbarHostState(),
                 )
             }
         }
-
-        composeTestRule.onRoot().captureRoboImage("screenshots/search_no_results.png")
     }
 }

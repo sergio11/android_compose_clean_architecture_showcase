@@ -42,19 +42,19 @@ class EpisodeDetailViewModelTest {
         description = "Homer discovers he won't be getting a Christmas bonus.",
         season = 1,
         episodeNumber = 1,
-        airDate = "1989-12-17"
+        airDate = "1989-12-17",
     )
 
     @Before
     fun setUp() {
         MockKAnnotations.init(this)
         val savedStateHandle = SavedStateHandle(
-            mapOf(SimpsonDestination.ARG_EPISODE_ID to 1)
+            mapOf(SimpsonDestination.ARG_EPISODE_ID to 1),
         )
         viewModel = EpisodeDetailViewModel(
             savedStateHandle,
             getEpisodeDetailUseCase,
-            errorMessageMapper
+            errorMessageMapper,
         )
     }
 
@@ -66,7 +66,7 @@ class EpisodeDetailViewModelTest {
             getEpisodeDetailUseCase(
                 params = 1,
                 onSuccess = capture(successSlot),
-                onFailure = any()
+                onFailure = any(),
             )
         } answers {
             successSlot.captured(testEpisode)
@@ -89,7 +89,7 @@ class EpisodeDetailViewModelTest {
             getEpisodeDetailUseCase(
                 params = 1,
                 onSuccess = any(),
-                onFailure = capture(failureSlot)
+                onFailure = capture(failureSlot),
             )
         } answers {
             failureSlot.captured(error)
@@ -107,7 +107,7 @@ class EpisodeDetailViewModelTest {
         val emptyViewModel = EpisodeDetailViewModel(
             SavedStateHandle(),
             getEpisodeDetailUseCase,
-            errorMessageMapper
+            errorMessageMapper,
         )
         every { errorMessageMapper.map(DomainError.NotFound) } returns "Episode not found"
 

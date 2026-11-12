@@ -44,7 +44,7 @@ class EpisodeListViewModelTest {
         description = "Homer discovers he won't be getting a Christmas bonus.",
         season = 1,
         episodeNumber = 1,
-        airDate = "1989-12-17"
+        airDate = "1989-12-17",
     )
 
     @Before
@@ -53,7 +53,7 @@ class EpisodeListViewModelTest {
         viewModel = EpisodeListViewModel(
             getEpisodesUseCase,
             syncEpisodesUseCase,
-            errorMessageMapper
+            errorMessageMapper,
         )
     }
 
@@ -66,7 +66,7 @@ class EpisodeListViewModelTest {
             getEpisodesUseCase(
                 params = Unit,
                 onSuccess = capture(successSlot),
-                onFailure = any()
+                onFailure = any(),
             )
         } answers {
             successSlot.captured(episodes)
@@ -89,7 +89,7 @@ class EpisodeListViewModelTest {
             getEpisodesUseCase(
                 params = Unit,
                 onSuccess = any(),
-                onFailure = capture(failureSlot)
+                onFailure = capture(failureSlot),
             )
         } answers {
             failureSlot.captured(error)

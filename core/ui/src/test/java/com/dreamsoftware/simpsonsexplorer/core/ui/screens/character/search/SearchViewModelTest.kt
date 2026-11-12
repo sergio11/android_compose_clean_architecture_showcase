@@ -49,7 +49,7 @@ class SearchViewModelTest {
         MockKAnnotations.init(this)
         viewModel = SearchViewModel(
             searchCharactersUseCase,
-            errorMessageMapper
+            errorMessageMapper,
         )
     }
 
@@ -58,21 +58,21 @@ class SearchViewModelTest {
         val query = "Homer"
         val results = listOf(testCharacter)
         val successSlot = slot<(List<Character>) -> Unit>()
-        
-        coEvery { 
+
+        coEvery {
             searchCharactersUseCase(
                 params = query,
                 onSuccess = capture(successSlot),
-                onFailure = any()
-            ) 
+                onFailure = any(),
+            )
         } answers {
             successSlot.captured(results)
         }
 
         viewModel.processEvent(SearchEvent.UpdateQuery(query))
-        
+
         assertEquals(query, viewModel.state.value.query)
-        
+
         // Advance time for debounce
         advanceTimeBy(301)
 
@@ -109,7 +109,7 @@ class SearchViewModelTest {
             searchCharactersUseCase(
                 params = "Homer",
                 onSuccess = any(),
-                onFailure = capture(failureSlot)
+                onFailure = capture(failureSlot),
             )
         } answers {
             failureSlot.captured(error)

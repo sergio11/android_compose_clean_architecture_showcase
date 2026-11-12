@@ -19,7 +19,7 @@ class StringProviderImplTest {
 
         assertEquals(
             context.getString(R.string.error_unknown),
-            stringProvider.getString(R.string.error_unknown)
+            stringProvider.getString(R.string.error_unknown),
         )
     }
 }

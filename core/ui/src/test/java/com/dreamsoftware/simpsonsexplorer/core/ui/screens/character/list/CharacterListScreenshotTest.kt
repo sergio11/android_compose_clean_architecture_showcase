@@ -1,70 +1,86 @@
 package com.dreamsoftware.simpsonsexplorer.core.ui.screens.character.list
 
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onRoot
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.theme.SimpsonsExplorerTheme
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Character
-import com.github.takahirom.roborazzi.captureRoboImage
-import org.junit.Rule
+import com.dreamsoftware.simpsonsexplorer.core.ui.testing.ScreenshotTestBase
+import com.dreamsoftware.simpsonsexplorer.core.ui.testing.capture
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.GraphicsMode
 
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [33], qualifiers = "w360dp-h640dp-xhdpi")
-class CharacterListScreenshotTest {
+/**
+ * Goldens for the character list, including dark mode and tablet layouts.
+ */
+class CharacterListScreenshotTest : ScreenshotTestBase() {
 
-    @get:Rule
-    val composeTestRule = createComposeRule()
-
-    private val testCharacters = listOf(
+    private val characters = listOf(
         Character(
             id = 1,
             name = "Homer Simpson",
             status = "Alive",
             occupation = "Safety Inspector",
             gender = "Male",
-            imageUrl = ""
-        )
+            imageUrl = "",
+        ),
+        Character(
+            id = 2,
+            name = "Marge Simpson",
+            status = "Alive",
+            occupation = "Homemaker",
+            gender = "Female",
+            imageUrl = "",
+        ),
     )
 
     @Test
-    fun captureCharacterListSuccess() {
-        composeTestRule.setContent {
-            SimpsonsExplorerTheme {
-                CharacterListScreenContent(
-                    state = CharacterListState(characters = testCharacters),
-                    onRefresh = {},
-                    onCharacterClick = {},
-                    onFavoriteClick = { _, _ -> },
-                    onSearchClick = {},
-                    snackbarHostState = SnackbarHostState()
-                )
-            }
-        }
-
-        composeTestRule.onRoot().captureRoboImage("screenshots/character_list_success.png")
+    fun captureSuccess() {
+        showList(CharacterListState(characters = characters, favoriteIds = setOf(1)))
+        composeTestRule.capture("character_list_success")
     }
 
     @Test
-    fun captureCharacterListLoading() {
+    fun captureLoading() {
+        showList(CharacterListState(isLoading = true))
+        composeTestRule.capture("character_list_loading")
+    }
+
+    @Test
+    fun captureEmpty() {
+        showList(CharacterListState())
+        composeTestRule.capture("character_list_empty")
+    }
+
+    @Test
+    fun captureError() {
+        showList(CharacterListState(error = "Springfield is offline"))
+        composeTestRule.capture("character_list_error")
+    }
+
+    @Test
+    fun captureDarkSuccess() {
+        showList(CharacterListState(characters = characters), darkTheme = true)
+        composeTestRule.capture("character_list_dark")
+    }
+
+    @Test
+    @Config(sdk = [33], qualifiers = "w900dp-h1100dp-xhdpi")
+    fun captureTabletSuccess() {
+        showList(CharacterListState(characters = characters))
+        composeTestRule.capture("character_list_tablet")
+    }
+
+    private fun showList(state: CharacterListState, darkTheme: Boolean = false) {
         composeTestRule.setContent {
-            SimpsonsExplorerTheme {
+            SimpsonsExplorerTheme(darkTheme = darkTheme) {
                 CharacterListScreenContent(
-                    state = CharacterListState(isLoading = true),
+                    state = state,
                     onRefresh = {},
                     onCharacterClick = {},
                     onFavoriteClick = { _, _ -> },
                     onSearchClick = {},
-                    snackbarHostState = SnackbarHostState()
+                    snackbarHostState = SnackbarHostState(),
                 )
             }
         }
-
-        composeTestRule.onRoot().captureRoboImage("screenshots/character_list_loading.png")
     }
 }

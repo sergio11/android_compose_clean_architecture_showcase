@@ -53,21 +53,21 @@ class CharacterDetailViewModelTest {
         status = "Alive",
         occupation = "Safety Inspector",
         gender = "Male",
-        imageUrl = "https://example.com/homer.png"
+        imageUrl = "https://example.com/homer.png",
     )
 
     @Before
     fun setUp() {
         MockKAnnotations.init(this)
         val savedStateHandle = SavedStateHandle(
-            mapOf(SimpsonDestination.ARG_CHARACTER_ID to 1)
+            mapOf(SimpsonDestination.ARG_CHARACTER_ID to 1),
         )
         viewModel = CharacterDetailViewModel(
             savedStateHandle,
             getCharacterDetailUseCase,
             getFavoritesUseCase,
             toggleFavoriteUseCase,
-            errorMessageMapper
+            errorMessageMapper,
         )
         coEvery { getFavoritesUseCase(Unit, any(), any()) } just runs
     }
@@ -80,7 +80,7 @@ class CharacterDetailViewModelTest {
             getCharacterDetailUseCase(
                 params = 1,
                 onSuccess = capture(successSlot),
-                onFailure = any()
+                onFailure = any(),
             )
         } answers {
             successSlot.captured(testCharacter)
@@ -103,7 +103,7 @@ class CharacterDetailViewModelTest {
             getCharacterDetailUseCase(
                 params = 1,
                 onSuccess = any(),
-                onFailure = capture(failureSlot)
+                onFailure = capture(failureSlot),
             )
         } answers {
             failureSlot.captured(error)
@@ -129,7 +129,7 @@ class CharacterDetailViewModelTest {
             toggleFavoriteUseCase(
                 params = any(),
                 onSuccess = capture(toggleSuccessSlot),
-                onFailure = any()
+                onFailure = any(),
             )
         } answers {
             toggleSuccessSlot.captured(Unit)
@@ -147,7 +147,7 @@ class CharacterDetailViewModelTest {
             getCharacterDetailUseCase,
             getFavoritesUseCase,
             toggleFavoriteUseCase,
-            errorMessageMapper
+            errorMessageMapper,
         )
         every { errorMessageMapper.map(DomainError.NotFound) } returns "Character not found"
 
