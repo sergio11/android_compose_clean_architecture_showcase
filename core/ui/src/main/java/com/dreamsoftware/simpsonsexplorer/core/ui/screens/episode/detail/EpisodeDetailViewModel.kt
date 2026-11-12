@@ -19,9 +19,9 @@ import javax.inject.Inject
 class EpisodeDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val getEpisodeDetailUseCase: GetEpisodeDetailUseCase,
-    @EpisodesErrorMapper private val errorMessageMapper: IErrorMessageMapper<DomainError>
+    @EpisodesErrorMapper private val errorMessageMapper: IErrorMessageMapper<DomainError>,
 ) : MviViewModel<EpisodeDetailState, EpisodeDetailEvent, EpisodeDetailEffect>(
-    EpisodeDetailState()
+    EpisodeDetailState(),
 ) {
 
     private val episodeId: Int =
@@ -57,7 +57,7 @@ class EpisodeDetailViewModel @Inject constructor(
                     val errorMessage = errorMessageMapper.map(error)
                     updateState { copy(isLoading = false, error = errorMessage) }
                     sendEffect(EpisodeDetailEffect.ShowError(errorMessage))
-                }
+                },
             )
         }
     }

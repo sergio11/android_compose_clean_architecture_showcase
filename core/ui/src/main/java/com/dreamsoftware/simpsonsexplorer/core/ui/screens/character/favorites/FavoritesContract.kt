@@ -11,7 +11,7 @@ import com.dreamsoftware.simpsonsexplorer.core.ui.mvi.UiState
 data class FavoritesState(
     val isLoading: Boolean = false,
     val favorites: List<Character> = emptyList(),
-    val error: String? = null
+    val error: String? = null,
 ) : UiState
 
 /**

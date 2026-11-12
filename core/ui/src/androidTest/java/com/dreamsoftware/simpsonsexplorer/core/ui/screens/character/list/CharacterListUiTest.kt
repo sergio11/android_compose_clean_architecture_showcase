@@ -24,7 +24,7 @@ class CharacterListUiTest {
             status = "Alive",
             occupation = "Safety Inspector",
             gender = "Male",
-            imageUrl = ""
+            imageUrl = "",
         ),
         Character(
             id = 2,
@@ -32,8 +32,8 @@ class CharacterListUiTest {
             status = "Alive",
             occupation = "Homemaker",
             gender = "Female",
-            imageUrl = ""
-        )
+            imageUrl = "",
+        ),
     )
 
     @Test
@@ -46,7 +46,7 @@ class CharacterListUiTest {
                     onCharacterClick = {},
                     onFavoriteClick = { _, _ -> },
                     onSearchClick = {},
-                    snackbarHostState = SnackbarHostState()
+                    snackbarHostState = SnackbarHostState(),
                 )
             }
         }
@@ -64,7 +64,7 @@ class CharacterListUiTest {
                     onCharacterClick = {},
                     onFavoriteClick = { _, _ -> },
                     onSearchClick = {},
-                    snackbarHostState = SnackbarHostState()
+                    snackbarHostState = SnackbarHostState(),
                 )
             }
         }
@@ -84,7 +84,7 @@ class CharacterListUiTest {
                     onCharacterClick = {},
                     onFavoriteClick = { _, _ -> },
                     onSearchClick = {},
-                    snackbarHostState = SnackbarHostState()
+                    snackbarHostState = SnackbarHostState(),
                 )
             }
         }

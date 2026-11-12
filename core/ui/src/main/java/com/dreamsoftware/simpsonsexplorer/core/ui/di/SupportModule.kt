@@ -37,8 +37,7 @@ abstract class SupportModule {
         @Provides
         @Singleton
         @CharactersErrorMapper
-        fun provideCharactersErrorMapper(stringProvider: IStringProvider): IErrorMessageMapper<DomainError> =
-            CharactersErrorMessageMapper(stringProvider)
+        fun provideCharactersErrorMapper(stringProvider: IStringProvider): IErrorMessageMapper<DomainError> = CharactersErrorMessageMapper(stringProvider)
 
         /**
          * Provides [EpisodesErrorMessageMapper] with [EpisodesErrorMapper] qualifier.
@@ -46,8 +45,7 @@ abstract class SupportModule {
         @Provides
         @Singleton
         @EpisodesErrorMapper
-        fun provideEpisodesErrorMapper(stringProvider: IStringProvider): IErrorMessageMapper<DomainError> =
-            EpisodesErrorMessageMapper(stringProvider)
+        fun provideEpisodesErrorMapper(stringProvider: IStringProvider): IErrorMessageMapper<DomainError> = EpisodesErrorMessageMapper(stringProvider)
 
         /**
          * Provides [SearchErrorMessageMapper] with [SearchErrorMapper] qualifier.
@@ -55,8 +53,7 @@ abstract class SupportModule {
         @Provides
         @Singleton
         @SearchErrorMapper
-        fun provideSearchErrorMapper(stringProvider: IStringProvider): IErrorMessageMapper<DomainError> =
-            SearchErrorMessageMapper(stringProvider)
+        fun provideSearchErrorMapper(stringProvider: IStringProvider): IErrorMessageMapper<DomainError> = SearchErrorMessageMapper(stringProvider)
 
         /**
          * Provides [FavoritesErrorMessageMapper] with [FavoritesErrorMapper] qualifier.
@@ -64,8 +61,7 @@ abstract class SupportModule {
         @Provides
         @Singleton
         @FavoritesErrorMapper
-        fun provideFavoritesErrorMapper(stringProvider: IStringProvider): IErrorMessageMapper<DomainError> =
-            FavoritesErrorMessageMapper(stringProvider)
+        fun provideFavoritesErrorMapper(stringProvider: IStringProvider): IErrorMessageMapper<DomainError> = FavoritesErrorMessageMapper(stringProvider)
 
         /**
          * Provides [CharacterDetailErrorMessageMapper] with [CharacterDetailErrorMapper] qualifier.
@@ -73,7 +69,6 @@ abstract class SupportModule {
         @Provides
         @Singleton
         @CharacterDetailErrorMapper
-        fun provideCharacterDetailErrorMapper(stringProvider: IStringProvider): IErrorMessageMapper<DomainError> =
-            CharacterDetailErrorMessageMapper(stringProvider)
+        fun provideCharacterDetailErrorMapper(stringProvider: IStringProvider): IErrorMessageMapper<DomainError> = CharacterDetailErrorMessageMapper(stringProvider)
     }
 }

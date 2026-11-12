@@ -17,7 +17,7 @@ import kotlinx.coroutines.flow.collectLatest
 fun <S : UiState, E : UiEvent, F : UiEffect> BaseScreen(
     viewModel: MviViewModel<S, E, F>,
     onEffect: (F) -> Unit,
-    content: @Composable (S) -> Unit
+    content: @Composable (S) -> Unit,
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
 

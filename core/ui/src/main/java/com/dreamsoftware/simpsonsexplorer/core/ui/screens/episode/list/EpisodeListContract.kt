@@ -12,7 +12,7 @@ data class EpisodeListState(
     val isLoading: Boolean = false,
     val episodes: List<Episode> = emptyList(),
     val error: String? = null,
-    val isRefreshing: Boolean = false
+    val isRefreshing: Boolean = false,
 ) : UiState
 
 /**

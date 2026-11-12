@@ -11,7 +11,7 @@ import com.dreamsoftware.simpsonsexplorer.core.ui.mvi.UiState
 data class EpisodeDetailState(
     val isLoading: Boolean = false,
     val episode: Episode? = null,
-    val error: String? = null
+    val error: String? = null,
 ) : UiState
 
 /**

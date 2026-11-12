@@ -1,15 +1,15 @@
 package com.dreamsoftware.simpsonsexplorer.core.ui.support
 
-import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.R
+import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 
 /**
  * Base implementation of [IErrorMessageMapper] for [DomainError].
  */
 open class DomainErrorMessageMapper(
-    private val stringProvider: IStringProvider
+    private val stringProvider: IStringProvider,
 ) : IErrorMessageMapper<DomainError> {
-    
+
     override fun map(error: DomainError): String {
         val resId = when (error) {
             is DomainError.NetworkUnavailable, is DomainError.NoConnection -> R.string.error_no_internet

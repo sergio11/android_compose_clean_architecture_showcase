@@ -13,7 +13,7 @@ data class CharacterListState(
     val characters: List<Character> = emptyList(),
     val favoriteIds: Set<Int> = emptySet(),
     val error: String? = null,
-    val isRefreshing: Boolean = false
+    val isRefreshing: Boolean = false,
 ) : UiState
 
 /**

@@ -22,12 +22,12 @@ import com.dreamsoftware.simpsonsexplorer.core.ui.screens.episode.list.EpisodeLi
 @Composable
 fun SimpsonsNavGraph(
     navController: NavHostController,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
     NavHost(
         navController = navController,
         startDestination = SimpsonDestination.CHARACTER_LIST,
-        modifier = modifier
+        modifier = modifier,
     ) {
         composable(route = SimpsonDestination.CHARACTER_LIST) {
             CharacterListScreen(
@@ -36,18 +36,18 @@ fun SimpsonsNavGraph(
                 },
                 onNavigateToSearch = {
                     navController.navigate(SimpsonDestination.SEARCH)
-                }
+                },
             )
         }
 
         composable(
             route = SimpsonDestination.CHARACTER_DETAIL_ROUTE,
             arguments = listOf(
-                navArgument(SimpsonDestination.ARG_CHARACTER_ID) { type = NavType.IntType }
-            )
+                navArgument(SimpsonDestination.ARG_CHARACTER_ID) { type = NavType.IntType },
+            ),
         ) {
             CharacterDetailScreen(
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
             )
         }
 
@@ -56,7 +56,7 @@ fun SimpsonsNavGraph(
                 onNavigateBack = { navController.popBackStack() },
                 onNavigateToDetail = { characterId ->
                     navController.navigate(SimpsonDestination.characterDetail(characterId))
-                }
+                },
             )
         }
 
@@ -64,7 +64,7 @@ fun SimpsonsNavGraph(
             EpisodeListScreen(
                 onNavigateToDetail = { episodeId ->
                     navController.navigate(SimpsonDestination.episodeDetail(episodeId))
-                }
+                },
             )
         }
 
@@ -72,18 +72,18 @@ fun SimpsonsNavGraph(
             FavoritesScreen(
                 onNavigateToDetail = { characterId ->
                     navController.navigate(SimpsonDestination.characterDetail(characterId))
-                }
+                },
             )
         }
 
         composable(
             route = SimpsonDestination.EPISODE_DETAIL_ROUTE,
             arguments = listOf(
-                navArgument(SimpsonDestination.ARG_EPISODE_ID) { type = NavType.IntType }
-            )
+                navArgument(SimpsonDestination.ARG_EPISODE_ID) { type = NavType.IntType },
+            ),
         ) {
             EpisodeDetailScreen(
-                onNavigateBack = { navController.popBackStack() }
+                onNavigateBack = { navController.popBackStack() },
             )
         }
     }

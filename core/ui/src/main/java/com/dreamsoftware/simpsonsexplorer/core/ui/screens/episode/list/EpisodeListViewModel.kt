@@ -18,9 +18,9 @@ import javax.inject.Inject
 class EpisodeListViewModel @Inject constructor(
     private val getEpisodesUseCase: GetEpisodesUseCase,
     private val syncEpisodesUseCase: SyncEpisodesUseCase,
-    @EpisodesErrorMapper private val errorMessageMapper: IErrorMessageMapper<DomainError>
+    @EpisodesErrorMapper private val errorMessageMapper: IErrorMessageMapper<DomainError>,
 ) : MviViewModel<EpisodeListState, EpisodeListEvent, EpisodeListEffect>(
-    EpisodeListState()
+    EpisodeListState(),
 ) {
 
     override fun onAppear() {
@@ -30,7 +30,9 @@ class EpisodeListViewModel @Inject constructor(
     override fun handleEvent(event: EpisodeListEvent) {
         when (event) {
             is EpisodeListEvent.LoadEpisodes -> loadEpisodes()
+
             is EpisodeListEvent.RefreshEpisodes -> refreshEpisodes()
+
             is EpisodeListEvent.NavigateToDetail ->
                 sendEffect(EpisodeListEffect.NavigateToDetail(event.episodeId))
         }
@@ -48,7 +50,7 @@ class EpisodeListViewModel @Inject constructor(
                             isLoading = false,
                             isRefreshing = false,
                             episodes = episodes,
-                            error = null
+                            error = null,
                         )
                     }
                 },
@@ -58,7 +60,7 @@ class EpisodeListViewModel @Inject constructor(
                         copy(isLoading = false, isRefreshing = false, error = errorMessage)
                     }
                     sendEffect(EpisodeListEffect.ShowError(errorMessage))
-                }
+                },
             )
         }
     }
@@ -74,7 +76,7 @@ class EpisodeListViewModel @Inject constructor(
                     val errorMessage = errorMessageMapper.map(error)
                     updateState { copy(isRefreshing = false, error = errorMessage) }
                     sendEffect(EpisodeListEffect.ShowError(errorMessage))
-                }
+                },
             )
         }
     }

@@ -7,37 +7,34 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHostState
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
-import coil3.compose.AsyncImage
-import com.dreamsoftware.simpsonsexplorer.core.designsystem.Dimens
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.R
+import com.dreamsoftware.simpsonsexplorer.core.designsystem.SimpsonsColors
+import com.dreamsoftware.simpsonsexplorer.core.designsystem.Spacing
+import com.dreamsoftware.simpsonsexplorer.core.designsystem.components.CartoonCard
+import com.dreamsoftware.simpsonsexplorer.core.designsystem.components.EyebrowText
+import com.dreamsoftware.simpsonsexplorer.core.designsystem.components.MetaChip
+import com.dreamsoftware.simpsonsexplorer.core.designsystem.components.StatusChip
+import com.dreamsoftware.simpsonsexplorer.core.designsystem.components.StickerChip
 import com.dreamsoftware.simpsonsexplorer.core.ui.components.AppScaffold
+import com.dreamsoftware.simpsonsexplorer.core.ui.components.DetailHero
 import com.dreamsoftware.simpsonsexplorer.core.ui.components.EmptyScreen
 import com.dreamsoftware.simpsonsexplorer.core.ui.components.ErrorScreen
+import com.dreamsoftware.simpsonsexplorer.core.ui.components.InfoCard
 import com.dreamsoftware.simpsonsexplorer.core.ui.components.LoadingScreen
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.BaseScreen
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.LocalSnackbarHostState
@@ -46,7 +43,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun CharacterDetailScreen(
     onNavigateBack: () -> Unit,
-    viewModel: CharacterDetailViewModel = hiltViewModel()
+    viewModel: CharacterDetailViewModel = hiltViewModel(),
 ) {
     val snackbarHostState = LocalSnackbarHostState.current
     val coroutineScope = rememberCoroutineScope()
@@ -56,13 +53,14 @@ fun CharacterDetailScreen(
         onEffect = { effect ->
             when (effect) {
                 is CharacterDetailEffect.NavigateBack -> onNavigateBack()
+
                 is CharacterDetailEffect.ShowError -> {
                     coroutineScope.launch {
                         snackbarHostState.showSnackbar(effect.message)
                     }
                 }
             }
-        }
+        },
     ) { state ->
         CharacterDetailScreenContent(
             state = state,
@@ -73,7 +71,7 @@ fun CharacterDetailScreen(
                     viewModel.processEvent(CharacterDetailEvent.LoadCharacter(it))
                 }
             },
-            snackbarHostState = snackbarHostState
+            snackbarHostState = snackbarHostState,
         )
     }
 }
@@ -84,7 +82,7 @@ fun CharacterDetailScreenContent(
     onBackClick: () -> Unit,
     onToggleFavorite: () -> Unit,
     onRetry: () -> Unit,
-    snackbarHostState: SnackbarHostState
+    snackbarHostState: SnackbarHostState,
 ) {
     AppScaffold(
         title = state.character?.name ?: stringResource(R.string.character_detail_title),
@@ -106,26 +104,30 @@ fun CharacterDetailScreenContent(
                             stringResource(R.string.add_to_favorites)
                         },
                         tint = if (state.isFavorite) {
-                            MaterialTheme.colorScheme.tertiary
+                            SimpsonsColors.donut
                         } else {
                             MaterialTheme.colorScheme.onSurface
-                        }
+                        },
                     )
                 }
             }
-        }
+        },
     ) { paddingValues ->
         when {
             state.isLoading -> LoadingScreen(modifier = Modifier.padding(paddingValues))
+
             state.error != null && state.character == null -> ErrorScreen(
                 message = state.error,
                 onRetry = onRetry,
-                modifier = Modifier.padding(paddingValues)
+                modifier = Modifier.padding(paddingValues),
             )
+
             state.character == null -> EmptyScreen(
+                title = stringResource(R.string.characters_empty_title),
                 message = stringResource(R.string.character_not_found),
-                modifier = Modifier.padding(paddingValues)
+                modifier = Modifier.padding(paddingValues),
             )
+
             else -> {
                 val character = requireNotNull(state.character)
                 Column(
@@ -133,67 +135,54 @@ fun CharacterDetailScreenContent(
                         .fillMaxSize()
                         .padding(paddingValues)
                         .verticalScroll(rememberScrollState())
-                        .padding(Dimens.padding_md),
-                    verticalArrangement = Arrangement.spacedBy(Dimens.spacing_md)
+                        .padding(Spacing.md),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.md),
                 ) {
-                    AsyncImage(
-                        model = character.imageUrl,
+                    DetailHero(
+                        imageUrl = character.imageUrl,
                         contentDescription = stringResource(R.string.cd_character_image),
-                        modifier = Modifier
-                            .size(200.dp)
-                            .clip(RoundedCornerShape(24.dp))
-                            .align(Alignment.CenterHorizontally),
-                        contentScale = ContentScale.Crop,
-                        placeholder = painterResource(id = R.drawable.ic_placeholder),
-                        error = painterResource(id = R.drawable.ic_placeholder)
-                    )
-                    Spacer(modifier = Modifier.height(Dimens.spacing_sm))
-                    DetailSection(title = stringResource(R.string.status), content = character.status)
-                    DetailSection(
-                        title = stringResource(R.string.occupation),
-                        content = character.occupation
-                    )
-                    DetailSection(title = stringResource(R.string.gender), content = character.gender)
-                    character.age?.let { age ->
-                        DetailSection(
-                            title = stringResource(R.string.age),
-                            content = age.toString()
+                        title = character.name,
+                        eyebrow = stringResource(R.string.character_detail_eyebrow),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        StatusChip(status = character.status)
+                        MetaChip(
+                            label = stringResource(R.string.gender),
+                            value = character.gender,
                         )
+                        character.age?.let { age ->
+                            MetaChip(
+                                label = stringResource(R.string.age),
+                                value = age.toString(),
+                            )
+                        }
                     }
+
+                    InfoCard(
+                        label = stringResource(R.string.occupation),
+                        value = character.occupation,
+                    )
+
                     if (character.phrases.isNotEmpty()) {
-                        DetailSection(
-                            title = stringResource(R.string.phrases),
-                            content = character.phrases.joinToString("\n• ", prefix = "• ")
-                        )
+                        CartoonCard(modifier = Modifier.fillMaxWidth()) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(Spacing.sm),
+                            ) {
+                                EyebrowText(text = stringResource(R.string.phrases).uppercase())
+                                Spacer(modifier = Modifier.height(Spacing.xs))
+                                character.phrases.forEach { phrase ->
+                                    StickerChip(
+                                        text = phrase,
+                                        containerColor = SimpsonsColors.surfaceVariant,
+                                        contentColor = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun DetailSection(
-    title: String,
-    content: String,
-    modifier: Modifier = Modifier
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(Dimens.card_corner_radius),
-        elevation = CardDefaults.cardElevation(defaultElevation = Dimens.card_elevation)
-    ) {
-        Column(modifier = Modifier.padding(Dimens.padding_md)) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.secondary
-            )
-            Spacer(modifier = Modifier.height(Dimens.spacing_xs))
-            Text(
-                text = content,
-                style = MaterialTheme.typography.bodyLarge
-            )
         }
     }
 }

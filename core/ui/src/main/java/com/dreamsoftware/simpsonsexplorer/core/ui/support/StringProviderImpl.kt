@@ -8,7 +8,7 @@ import javax.inject.Inject
  * Implementation of [IStringProvider] using Android's [Context].
  */
 class StringProviderImpl @Inject constructor(
-    @ApplicationContext private val context: Context
+    @ApplicationContext private val context: Context,
 ) : IStringProvider {
     override fun getString(resId: Int): String = context.getString(resId)
 }

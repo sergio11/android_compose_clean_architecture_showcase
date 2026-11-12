@@ -7,7 +7,7 @@ import javax.inject.Inject
  * Search-specific implementation of [DomainErrorMessageMapper].
  */
 class SearchErrorMessageMapper @Inject constructor(
-    stringProvider: IStringProvider
+    stringProvider: IStringProvider,
 ) : DomainErrorMessageMapper(stringProvider) {
     override fun getNotFoundErrorMessageResId(): Int = R.string.no_results_found
 }

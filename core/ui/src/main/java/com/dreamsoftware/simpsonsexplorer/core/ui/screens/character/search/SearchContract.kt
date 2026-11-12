@@ -12,7 +12,7 @@ data class SearchState(
     val query: String = "",
     val isLoading: Boolean = false,
     val results: List<Character> = emptyList(),
-    val error: String? = null
+    val error: String? = null,
 ) : UiState
 
 /**

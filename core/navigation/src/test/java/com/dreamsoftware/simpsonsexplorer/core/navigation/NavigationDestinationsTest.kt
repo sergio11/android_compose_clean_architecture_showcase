@@ -30,9 +30,9 @@ class NavigationDestinationsTest {
                     SimpsonDestination.CHARACTER_LIST,
                     SimpsonDestination.SEARCH,
                     SimpsonDestination.EPISODES,
-                    SimpsonDestination.FAVORITES
-                )
-            )
+                    SimpsonDestination.FAVORITES,
+                ),
+            ),
         )
     }
 }

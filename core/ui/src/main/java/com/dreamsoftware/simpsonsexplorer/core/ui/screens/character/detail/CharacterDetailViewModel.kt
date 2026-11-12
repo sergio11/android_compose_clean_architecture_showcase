@@ -24,9 +24,9 @@ class CharacterDetailViewModel @Inject constructor(
     private val getCharacterDetailUseCase: GetCharacterDetailUseCase,
     private val getFavoritesUseCase: GetFavoritesUseCase,
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
-    @CharacterDetailErrorMapper private val errorMessageMapper: IErrorMessageMapper<DomainError>
+    @CharacterDetailErrorMapper private val errorMessageMapper: IErrorMessageMapper<DomainError>,
 ) : MviViewModel<CharacterDetailState, CharacterDetailEvent, CharacterDetailEffect>(
-    CharacterDetailState()
+    CharacterDetailState(),
 ) {
 
     private val characterId: Int =
@@ -64,7 +64,7 @@ class CharacterDetailViewModel @Inject constructor(
                     val errorMessage = errorMessageMapper.map(error)
                     updateState { copy(isLoading = false, error = errorMessage) }
                     sendEffect(CharacterDetailEffect.ShowError(errorMessage))
-                }
+                },
             )
         }
     }
@@ -76,7 +76,7 @@ class CharacterDetailViewModel @Inject constructor(
                 onSuccess = { favorites ->
                     updateState { copy(isFavorite = favorites.any { it.id == id }) }
                 },
-                onFailure = { /* Favorites are non critical for the detail */ }
+                onFailure = { /* Favorites are non critical for the detail */ },
             )
         }
     }
@@ -92,7 +92,7 @@ class CharacterDetailViewModel @Inject constructor(
                 },
                 onFailure = { error ->
                     sendEffect(CharacterDetailEffect.ShowError(errorMessageMapper.map(error)))
-                }
+                },
             )
         }
     }

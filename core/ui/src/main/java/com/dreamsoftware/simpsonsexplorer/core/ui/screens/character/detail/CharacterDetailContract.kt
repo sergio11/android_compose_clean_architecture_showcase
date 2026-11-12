@@ -12,7 +12,7 @@ data class CharacterDetailState(
     val isLoading: Boolean = false,
     val character: Character? = null,
     val isFavorite: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
 ) : UiState
 
 /**

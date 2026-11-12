@@ -19,9 +19,9 @@ import javax.inject.Inject
 class FavoritesViewModel @Inject constructor(
     private val getFavoritesUseCase: GetFavoritesUseCase,
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
-    @FavoritesErrorMapper private val errorMessageMapper: IErrorMessageMapper<DomainError>
+    @FavoritesErrorMapper private val errorMessageMapper: IErrorMessageMapper<DomainError>,
 ) : MviViewModel<FavoritesState, FavoritesEvent, FavoritesEffect>(
-    FavoritesState()
+    FavoritesState(),
 ) {
 
     override fun onAppear() {
@@ -31,9 +31,11 @@ class FavoritesViewModel @Inject constructor(
     override fun handleEvent(event: FavoritesEvent) {
         when (event) {
             is FavoritesEvent.LoadFavorites -> loadFavorites()
+
             is FavoritesEvent.NavigateToDetail -> {
                 sendEffect(FavoritesEffect.NavigateToDetail(event.characterId))
             }
+
             is FavoritesEvent.RemoveFavorite -> removeFavorite(event.characterId)
         }
     }
@@ -55,7 +57,7 @@ class FavoritesViewModel @Inject constructor(
                         copy(isLoading = false, error = errorMessage)
                     }
                     sendEffect(FavoritesEffect.ShowError(errorMessage))
-                }
+                },
             )
         }
     }
@@ -76,7 +78,7 @@ class FavoritesViewModel @Inject constructor(
                 },
                 onFailure = { error ->
                     sendEffect(FavoritesEffect.ShowError(errorMessageMapper.map(error)))
-                }
+                },
             )
         }
     }

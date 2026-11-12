@@ -24,9 +24,9 @@ class CharacterListViewModel @Inject constructor(
     private val getFavoritesUseCase: GetFavoritesUseCase,
     private val syncCharactersUseCase: SyncCharactersUseCase,
     private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
-    @CharactersErrorMapper private val errorMessageMapper: IErrorMessageMapper<DomainError>
+    @CharactersErrorMapper private val errorMessageMapper: IErrorMessageMapper<DomainError>,
 ) : MviViewModel<CharacterListState, CharacterListEvent, CharacterListEffect>(
-    CharacterListState()
+    CharacterListState(),
 ) {
 
     override fun onAppear() {
@@ -36,9 +36,12 @@ class CharacterListViewModel @Inject constructor(
     override fun handleEvent(event: CharacterListEvent) {
         when (event) {
             is CharacterListEvent.LoadCharacters -> loadCharacters()
+
             is CharacterListEvent.RefreshCharacters -> refreshCharacters()
+
             is CharacterListEvent.NavigateToDetail ->
                 sendEffect(CharacterListEffect.NavigateToDetail(event.characterId))
+
             is CharacterListEvent.ToggleFavorite ->
                 toggleFavorite(event.characterId, event.isFavorite)
         }
@@ -56,7 +59,7 @@ class CharacterListViewModel @Inject constructor(
                             isLoading = false,
                             isRefreshing = false,
                             characters = characters,
-                            error = null
+                            error = null,
                         )
                     }
                     loadFavorites()
@@ -67,7 +70,7 @@ class CharacterListViewModel @Inject constructor(
                         copy(isLoading = false, isRefreshing = false, error = errorMessage)
                     }
                     sendEffect(CharacterListEffect.ShowError(errorMessage))
-                }
+                },
             )
         }
     }
@@ -79,7 +82,7 @@ class CharacterListViewModel @Inject constructor(
                 onSuccess = { favorites ->
                     updateState { copy(favoriteIds = favorites.map { it.id }.toSet()) }
                 },
-                onFailure = { /* Favorites are non critical for the list */ }
+                onFailure = { /* Favorites are non critical for the list */ },
             )
         }
     }
@@ -95,7 +98,7 @@ class CharacterListViewModel @Inject constructor(
                     val errorMessage = errorMessageMapper.map(error)
                     updateState { copy(isRefreshing = false, error = errorMessage) }
                     sendEffect(CharacterListEffect.ShowError(errorMessage))
-                }
+                },
             )
         }
     }
@@ -116,7 +119,7 @@ class CharacterListViewModel @Inject constructor(
                 },
                 onFailure = { error ->
                     sendEffect(CharacterListEffect.ShowError(errorMessageMapper.map(error)))
-                }
+                },
             )
         }
     }

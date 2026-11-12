@@ -7,7 +7,7 @@ import javax.inject.Inject
  * Favorites-specific implementation of [DomainErrorMessageMapper].
  */
 class FavoritesErrorMessageMapper @Inject constructor(
-    stringProvider: IStringProvider
+    stringProvider: IStringProvider,
 ) : DomainErrorMessageMapper(stringProvider) {
     override fun getNotFoundErrorMessageResId(): Int = R.string.no_favorites
 }

@@ -1,108 +1,57 @@
 package com.dreamsoftware.simpsonsexplorer.core.ui.components
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextAlign
-import com.dreamsoftware.simpsonsexplorer.core.designsystem.Dimens
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.R
-import com.dreamsoftware.simpsonsexplorer.core.designsystem.components.BodyText
-import com.dreamsoftware.simpsonsexplorer.core.designsystem.components.HeadlineText
+import com.dreamsoftware.simpsonsexplorer.core.designsystem.components.StateKind
+import com.dreamsoftware.simpsonsexplorer.core.designsystem.components.StateScreen
+import com.dreamsoftware.simpsonsexplorer.core.designsystem.components.LoadingScreen as DesignLoadingScreen
 
 /**
  * Full screen loading indicator.
  */
 @Composable
-fun LoadingScreen(
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier.fillMaxSize(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        CircularProgressIndicator(
-            modifier = Modifier.size(Dimens.icon_size_lg),
-            color = MaterialTheme.colorScheme.secondary
-        )
-        Spacer(modifier = Modifier.height(Dimens.spacing_md))
-        Text(
-            text = stringResource(R.string.loading),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
+fun LoadingScreen(modifier: Modifier = Modifier) {
+    DesignLoadingScreen(modifier = modifier)
 }
 
 /**
- * Error state with retry button.
+ * Error state with retry action.
  */
 @Composable
 fun ErrorScreen(
     message: String,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(Dimens.padding_lg),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        HeadlineText(
-            text = stringResource(R.string.error_title),
-            color = MaterialTheme.colorScheme.error
-        )
-        Spacer(modifier = Modifier.height(Dimens.spacing_sm))
-        BodyText(
-            text = message,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(Dimens.spacing_md))
-        Button(onClick = onRetry) {
-            Text(stringResource(R.string.retry))
-        }
-    }
+    StateScreen(
+        kind = StateKind.Error,
+        modifier = modifier,
+        title = stringResource(R.string.error_title),
+        message = message,
+        actionLabel = stringResource(R.string.retry),
+        onAction = onRetry,
+    )
 }
 
 /**
- * Empty state with optional action.
+ * Empty state with an optional custom action slot.
  */
 @Composable
 fun EmptyScreen(
     message: String,
     modifier: Modifier = Modifier,
-    action: (@Composable () -> Unit)? = null
+    title: String? = null,
+    illustration: (@Composable () -> Unit)? = null,
+    action: (@Composable () -> Unit)? = null,
 ) {
-    Column(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(Dimens.padding_lg),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center
-    ) {
-        BodyText(
-            text = message,
-            textAlign = TextAlign.Center,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        action?.let {
-            Spacer(modifier = Modifier.height(Dimens.spacing_md))
-            it()
-        }
-    }
+    StateScreen(
+        kind = StateKind.Empty,
+        modifier = modifier,
+        title = title,
+        message = message,
+        illustration = illustration,
+        actionContent = action,
+    )
 }

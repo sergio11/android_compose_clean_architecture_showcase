@@ -19,9 +19,9 @@ import javax.inject.Inject
 @HiltViewModel
 class SearchViewModel @Inject constructor(
     private val searchCharactersUseCase: SearchCharactersUseCase,
-    @SearchErrorMapper private val errorMessageMapper: IErrorMessageMapper<DomainError>
+    @SearchErrorMapper private val errorMessageMapper: IErrorMessageMapper<DomainError>,
 ) : MviViewModel<SearchState, SearchEvent, SearchEffect>(
-    SearchState()
+    SearchState(),
 ) {
 
     private var searchJob: Job? = null
@@ -29,7 +29,9 @@ class SearchViewModel @Inject constructor(
     override fun handleEvent(event: SearchEvent) {
         when (event) {
             is SearchEvent.UpdateQuery -> updateQuery(event.query)
+
             is SearchEvent.ClearQuery -> clearQuery()
+
             is SearchEvent.NavigateToDetail -> {
                 sendEffect(SearchEffect.NavigateToDetail(event.characterId))
             }
@@ -41,7 +43,7 @@ class SearchViewModel @Inject constructor(
 
         searchJob?.cancel()
         searchJob = viewModelScope.launch {
-            delay(300) // Debounce
+            delay(SEARCH_DEBOUNCE_MILLIS) // Debounce
             if (query.isBlank()) {
                 updateState { copy(results = emptyList(), error = null) }
             } else {
@@ -71,7 +73,11 @@ class SearchViewModel @Inject constructor(
                     copy(isLoading = false, error = errorMessage)
                 }
                 sendEffect(SearchEffect.ShowError(errorMessage))
-            }
+            },
         )
+    }
+
+    private companion object {
+        const val SEARCH_DEBOUNCE_MILLIS = 300L
     }
 }

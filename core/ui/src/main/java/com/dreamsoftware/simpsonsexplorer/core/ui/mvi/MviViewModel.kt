@@ -14,7 +14,7 @@ import kotlinx.coroutines.launch
  * Uses StateFlow for state and Channel for one-time effects.
  */
 abstract class MviViewModel<State : UiState, Event : UiEvent, Effect : UiEffect>(
-    initialState: State
+    initialState: State,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(initialState)
