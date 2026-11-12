@@ -1,13 +1,25 @@
 # Simpsons Explorer App
 
-This is a modern Android application for exploring The Simpsons universe, built with Kotlin, Jetpack Compose, and Clean Architecture.
+A modern Android app for exploring The Simpsons universe, built with Kotlin,
+Jetpack Compose and Clean Architecture. The UI follows the **Springfield
+Cartoon Pop** design language: comic outlines, offset shadows, a yellow-led
+palette and the Bangers + Nunito type pairing.
 
 ## Architecture
-- **Clean Architecture**: Separation of concerns into Presentation, Domain, Data, and Infra layers.
-- **Offline-First**: Multi-level caching (Memory, Room).
+- **Clean Architecture**: Presentation, Domain, Data and Infra layers.
+- **Offline-First**: Multi-level caching (memory + Room).
 - **ROP**: Railway Oriented Programming for functional error handling.
 - **Modularization**: Feature-based and layer-based modules.
-- **SOLID / GRASP**: Single responsibility, dependency inversion, information expert, etc.
+- **MVI**: Unidirectional state, events and one-shot effects per screen.
+- **SOLID / GRASP**: Single responsibility, dependency inversion, information expert.
+
+```
+:app
+ ├── :feature:characters :feature:episodes :feature:favorites
+ ├── :core:ui :core:designsystem :core:navigation :core:domain
+ └── :core:data
+      ├── :infra:network :infra:database :infra:cache
+```
 
 ## Tech Stack
 - **Kotlin**: 2.3.21 (built-in Kotlin support from AGP 9)
@@ -22,77 +34,105 @@ This is a modern Android application for exploring The Simpsons universe, built 
 - **Coil**: 3.6.3
 - **KSP**: 2.3.12
 - **Roborazzi**: 1.78.0 · **Robolectric**: 4.17
-- **MockK**: 1.14.12 · **Detekt**: 1.23.8
+- **MockK**: 1.14.12
+- **Detekt**: 1.23.8 · **Ktlint**: 14.2.0 (engine 1.8.0)
+- **Kover**: 0.9.11 (JaCoCo 0.8.16) · **SonarQube Gradle**: 7.5.0.8588
+
+## Design System
+
+The `:core:designsystem` module owns every visual decision:
+
+| Token | Value |
+| --- | --- |
+| `SimpsonsColors.yellow` | `#FFD90F` |
+| `SimpsonsColors.sky` | `#5AB0E8` |
+| `SimpsonsColors.donut` | `#F48FB1` |
+| `SimpsonsColors.mint` | `#5FBF7F` |
+| `SimpsonsColors.tomato` | `#E4572E` |
+| `SimpsonsColors.ink` | `#2B1B12` |
+| `SimpsonsColors.cream` | `#FFF8E1` |
+| `SimpsonsColors.backgroundDark` | `#14213D` |
+
+- **Type**: Bangers (display/headline) and Nunito 400/600/700/800 (body/UI),
+  bundled as OFL fonts under `core/designsystem/src/main/res/font/`.
+- **Shape**: 20/28 dp rounded corners, 2 dp ink borders and 4 dp offset shadows.
+- **Spacing**: 4 dp grid (`Spacing.xs` … `Spacing.xxl`), `Radius` and `Motion`
+  scales live next to the palette.
+
+Reusable cartoon primitives (`CartoonCard`, `ComicButton`, `StatusChip`,
+`StateScreen`, `DonutIllustration`, …) are in
+`core/designsystem/.../components/`; screen-level composites are in
+`core/ui/.../components/`.
 
 ## Requirements
 - **No Android Studio / Android SDK needed on host.**
 - Java 17+ (for the Gradle wrapper)
-- [Podman](https://podman.io/) with the Android SDK 37 builder image (see **Build with Podman** below).
+- [Podman](https://podman.io/) (or Docker) with the Android SDK 37 builder image
+  (see **Build with Podman** below).
 
 ## Build with Podman
 
-The host has no Android SDK. Builds run inside a Podman image that bundles JDK 21, the Android SDK, and Gradle.
-
-The base image ships Android SDK 35/36. Because the current Compose/AndroidX stack requires **compileSdk 37**, a derived image with `platforms;android-37.0` and `build-tools;37.0.0` is used. Build it once:
+Builds run inside an image that bundles the Android SDK, JDK and Gradle. The
+builder image is reproducible:
 
 ```bash
-# Create the SDK 37 builder image from the base image
-podman run --name simpson-sdk37 \
-  localhost:5000/vgdiscovery-android-builder:android-sdk-35 \
-  sh -c "yes | /opt/android-sdk-linux/cmdline-tools/bin/sdkmanager \
-    --sdk_root=/opt/android-sdk-linux \
-    'platforms;android-37.0' 'build-tools;37.0.0'"
-
-podman commit simpson-sdk37 \
-  localhost:5000/vgdiscovery-android-builder:android-sdk-37
-podman rm simpson-sdk37
+./scripts/build-android-builder.sh
+# -> localhost:5000/vgdiscovery-android-builder:android-sdk-37
 ```
 
-Then build the project:
+It starts from the pinned `mobiledevops/android-sdk-image:36.1.0` digest and
+installs `platforms;android-37.0` plus `build-tools;37.0.0`.
+
+Then run any task:
 
 ```bash
-# Build the debug APK inside the Android SDK container
+# Debug APK
 podman run --rm -it \
-  -v "$(pwd):/app:z" \
-  -v simpson-gradle-cache:/root/.gradle \
+  -v "$(pwd):/app:z" -v simpson-gradle-cache:/root/.gradle \
   -w /app \
   -e ANDROID_SDK_ROOT=/opt/android-sdk-linux \
   -e ANDROID_HOME=/opt/android-sdk-linux \
   localhost:5000/vgdiscovery-android-builder:android-sdk-37 \
   sh ./gradlew :app:assembleDebug
 
-# Run every unit test (domain, data, network and UI modules)
+# Full quality gate (same invocation as CI)
 podman run --rm -it \
-  -v "$(pwd):/app:z" \
-  -v simpson-gradle-cache:/root/.gradle \
+  -v "$(pwd):/app:z" -v simpson-gradle-cache:/root/.gradle \
   -w /app \
   -e ANDROID_SDK_ROOT=/opt/android-sdk-linux \
   -e ANDROID_HOME=/opt/android-sdk-linux \
   localhost:5000/vgdiscovery-android-builder:android-sdk-37 \
-  sh ./gradlew testDebugUnitTest
-
-# Run static analysis (detekt)
-podman run --rm -it \
-  -v "$(pwd):/app:z" \
-  -v simpson-gradle-cache:/root/.gradle \
-  -w /app \
-  -e ANDROID_SDK_ROOT=/opt/android-sdk-linux \
-  -e ANDROID_HOME=/opt/android-sdk-linux \
-  localhost:5000/vgdiscovery-android-builder:android-sdk-37 \
-  sh ./gradlew detekt
+  sh ./gradlew detekt ktlintCheck testDebugUnitTest verifyRoborazziDebug \
+    koverXmlReport koverHtmlReport koverLog koverVerify
 ```
 
-> The image bundles JDK 21 and Android SDK 37.0. On Windows hosts the project is also
-> copied to a container-local volume before building to avoid slow bind-mount I/O.
+> On Windows hosts the project is copied to a container-local volume before
+> building to avoid slow bind-mount I/O.
 
 ## Getting Started (with Android Studio)
 1. Clone the repository.
 2. Open in Android Studio (a version that supports AGP 9.5 / API 37).
 3. Run `./gradlew assembleDebug`.
 
+## Testing Pyramid
+- **Unit Tests**: JUnit + MockK (use cases, mappers, view models).
+- **Integration Tests**: Room, repositories, Retrofit converters.
+- **UI Tests**: Compose UI Test (user flows).
+- **Screenshot Tests**: Roborazzi goldens for light/dark, phone/tablet and every
+  screen state.
+
+```bash
+# Record / verify visual regressions
+./gradlew recordRoborazziDebug
+./gradlew verifyRoborazziDebug
+```
+
+Goldens are committed under `core/designsystem/src/test/screenshots/` and
+`core/ui/src/test/screenshots/`.
+
 ## Code Coverage
-Coverage is measured with **Kover** using the **JaCoCo** engine and enforced across all modules
-with a minimum of **80% line coverage**:
+Coverage is measured with **Kover** using the **JaCoCo** engine and enforced
+across all modules with a minimum of **80% line coverage**:
 
 ```bash
 # Verify the 80% threshold (runs the unit tests first)
@@ -105,13 +145,26 @@ with a minimum of **80% line coverage**:
 Reports are written to `build/reports/kover/`.
 
 ## Quality
-- **Detekt**: Static analysis.
-- **Kover + JaCoCo**: Coverage reports and 80% verification rule.
-- **Ktlint**: Coding standards.
-- **CI**: GitHub Actions.
+- **Detekt**: Static analysis, configured in `config/detekt/detekt.yml`.
+- **Ktlint**: Formatting, configured in `.editorconfig` (`./gradlew ktlintFormat`).
+- **Kover + JaCoCo**: Coverage reports and the 80% verification rule.
+- **SonarQube**: Consumes the Kover XML and per-module detekt XML.
+- **Roborazzi**: Visual regression goldens.
+- **CI**: Jenkins (see [docs/ci-cd.md](docs/ci-cd.md)).
 
-## Testing Pyramid
-- **Unit Tests**: JUnit + MockK (UseCases, mappers, domain logic)
-- **Integration Tests**: Room, real repositories (Data layer)
-- **UI Tests**: Compose UI Test (user flows)
-- **Screenshot Tests**: Roborazzi (visual regressions)
+## CI/CD
+
+A complete Jenkins + SonarQube + registry + QA portal stack lives in
+`docker-compose.yml`. See [docs/ci-cd.md](docs/ci-cd.md) for the bootstrap,
+pipeline stages and troubleshooting.
+
+```bash
+cp .env.example .env
+rake ci:deploy        # build, start and health-check the whole stack
+rake dev:verify       # exact same Gradle invocation as the pipeline
+```
+
+## Documentation
+- [Technical standards](docs/standards.md)
+- [CI/CD](docs/ci-cd.md)
+- [Data layer](docs/FASE3_DATA_LAYER.md)
