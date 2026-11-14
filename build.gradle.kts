@@ -32,9 +32,13 @@ sonar {
         )
         property(
             "sonar.kotlin.detekt.reportPaths",
-            subprojects.joinToString(",") {
-                it.layout.buildDirectory.file("reports/detekt/detekt.xml").get().asFile.absolutePath
-            },
+            // Only modules with sources produce a detekt report; empty scaffolding
+            // modules would otherwise make Sonar warn about missing files.
+            subprojects
+                .filter { it.file("src").exists() }
+                .joinToString(",") {
+                    it.layout.buildDirectory.file("reports/detekt/detekt.xml").get().asFile.absolutePath
+                },
         )
         property("sonar.exclusions", "**/build/**,**/.gradle/**,**/src/test/**,**/src/androidTest/**")
     }
