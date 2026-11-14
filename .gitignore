@@ -38,7 +38,7 @@ SRS.txt
 # Local CI/CD secrets (see .env.example)
 .env
 
-# Local CI/CD runtime state (Jenkins home, see docs/ci-cd.md)
+# Local CI/CD runtime state (Jenkins home, see the CI/CD section of README.md)
 .ci/
 
 # Roborazzi scratch output (the committed goldens live in src/test/screenshots)

@@ -143,6 +143,10 @@ flowchart LR
 - A failed refresh does not destroy what is already on screen: the UI keeps the cached page and surfaces the failure.
 - Favorites are local-first, so toggling one never waits for the network.
 
+**Data sources.** `RemoteDataSource` (Retrofit), `LocalDataSource` (Room, reactive `Flow`s) and `MemoryDataSource` (LRU) are contracts owned by `:core:data`; Hilt binds the implementations, so a repository never names a concrete source. Lists emit memory first, then Room, then refresh from the API; details walk memory → Room → API and write the result back down the chain.
+
+**Error mapping.** Transport, database and parsing failures collapse into one domain vocabulary: `IOException → NetworkUnavailable`, `401 → Unauthorized`, `404 → NotFound`, `5xx → ServerError`, anything else → `Unknown`. Screens never see a `Throwable`.
+
 ### 🛤️ Errors are values
 
 ```kotlin
@@ -220,7 +224,7 @@ The design system is itself covered by goldens, so a token change that shifts ev
 │   ├── database/             # Room database, DAOs, entities
 │   └── cache/                # in-memory data source
 ├── config/detekt/            # detekt rules
-├── docs/                     # standards, CI/CD, data layer, licences, screenshots
+├── docs/                     # CI/CD screenshots and font licences
 ├── jenkins/                  # JCasC controller configuration
 ├── scripts/                  # builder image, Sonar bootstrap, APK portal
 ├── docker-compose.yml        # Jenkins + SonarQube + Postgres + registry + portal
@@ -272,7 +276,20 @@ Goldens live in `core/designsystem/src/test/screenshots/` and `core/ui/src/test/
 | Unit tests | JUnit + MockK | `testDebugUnitTest` | ✅ |
 | Aggregated analysis | SonarQube | quality gate on the project | ✅ (reported in the pipeline) |
 
-The coverage bound is declared **once**, in `build.gradle.kts`; the Rake tasks, the pipeline and the docs all reference that single number.
+The coverage bound is declared **once**, in `build.gradle.kts`; the Rake tasks, the pipeline and the code all reference that single number.
+
+### 🧭 Conventions
+
+| Area | Rule |
+|---|---|
+| Kotlin | Official style guide, trailing commas, 120-column limit; ktlint owns formatting (`.editorconfig`) |
+| Compose | `PascalCase` for `Unit` composables, `Modifier` as first optional parameter, state hoisted (`*Screen` owns the ViewModel, `*ScreenContent` is stateless) |
+| Design values | Never hard-coded: `SimpsonsColors`, `Spacing`, `Radius`, `Motion` and `MaterialTheme.typography` only |
+| detekt | `config/detekt/detekt.yml` is the single source of truth (`buildUponDefaultConfig = false`); cyclomatic 18, cognitive 15, long method 60 |
+| Declarative files | `MagicNumber`, `LongMethod` and `LongParameterList` are excluded for `components/`, `theme/`, `*Screen.kt` and tests |
+| Tests | Live in `src/test/java` next to the code; ViewModels use `MainDispatcherRule` + MockK; goldens are regenerated only for intended UI changes |
+| Branches | `main` releasable, `develop` integrates, `feature/<short>` and `fix/<short>` for work in progress |
+| Commits | Imperative, English, compact (`Add cartoon design system tokens`); no `Co-authored-by` trailers |
 
 ## 🔄 CI/CD
 
@@ -293,27 +310,71 @@ flowchart LR
 | SonarQube | `./gradlew sonar` + quality gate | 10 min 21 s |
 | Build APK | `assembleDebug`, publishes to the QA portal | 8 min 50 s |
 
-![Jenkins Stage View after a green build](docs/ci-cd/jenkins-pipeline.png)
+![Jenkins Stage View after a green build](docs/screenshots/jenkins-pipeline.png)
 
-The pipeline runs in a **single-branch job** with `disableConcurrentBuilds()`, because the controller, SonarQube, Postgres and the Gradle agent share one Podman VM (6 GiB). The whole stack is declared in [`docker-compose.yml`](docker-compose.yml):
+The pipeline runs in a **single-branch job** with `disableConcurrentBuilds()`, because the controller, SonarQube, Postgres and the Gradle agent share one Podman VM (6 GiB). The stack is declared in [`docker-compose.yml`](docker-compose.yml):
 
-| Service | Port | Role |
-|---|---|---|
-| `jenkins` | 8080 | Controller, JCasC bootstrap, pipeline |
-| `sonarqube` | 9000 | Analysis and quality gate |
-| `postgres` | — | SonarQube database |
-| `artifact-registry` | 5000 | Local image registry for the builder |
-| `apk-server` | 8085 | Nginx directory listing for QA downloads |
+| Service | Image | Port | Role |
+|---|---|---|---|
+| `jenkins` | `jenkins/Dockerfile` | 8080 | Controller, JCasC bootstrap, pipeline |
+| `sonarqube` | `sonarqube:26.11-community` | 9000 | Analysis and quality gate |
+| `postgres` | `postgres:17-alpine` | — | SonarQube database |
+| `artifact-registry` | `registry:2` | 5000 | Local registry for the builder image |
+| `apk-server` | `nginx:alpine` | 8085 | QA download portal |
 
-![SonarQube dashboard with a passing quality gate](docs/ci-cd/sonarqube-dashboard.png)
+Jenkins is configured through Configuration-as-Code (`jenkins/casc.yaml`): admin user, matrix authorisation, GitHub credentials, the SonarQube server and the pipeline job.
 
-The analysis is submitted with a `GLOBAL_ANALYSIS_TOKEN`, which can upload analyses but cannot browse the UI — least privilege for CI. The Kover report is archived with `publishHTML`, so it survives the workspace cleanup:
+### 🧾 Bootstrap
 
-![Kover coverage report published by the pipeline](docs/ci-cd/kover-coverage.png)
+```bash
+cp .env.example .env
+rake ci:deploy
+```
 
-![QA download portal listing the published APK](docs/ci-cd/apk-portal.png)
+`rake ci:deploy` checks that Podman is reachable, creates `.env` when missing, starts the stack, waits until every service answers, runs the same Gradle gate as CI and prints the access URLs. Generate the analysis token once the server is up:
 
-See [docs/ci-cd.md](docs/ci-cd.md) for the bootstrap, the `JENKINS_HOME` rationale and the troubleshooting table.
+```bash
+docker compose exec sonarqube /bin/sh /scripts/sonar-bootstrap.sh
+```
+
+Paste the printed value into `.env` as `SONAR_TOKEN` and restart Jenkins.
+
+### 🗂️ `JENKINS_HOME` and the agent workspace
+
+The pipeline agent is a container started through the Podman socket, and the docker-workflow plugin bind-mounts the workspace by its **absolute path**. `JENKINS_HOME` must therefore be the same path on the host and inside the controller, or the agent sees an empty workspace and every `sh` step fails.
+
+The Jenkins home lives in the project (`.ci/jenkins_home`, git-ignored) and a single variable drives both sides:
+
+| Variable | Meaning |
+|---|---|
+| `JENKINS_HOME_PATH` | Absolute path of `.ci/jenkins_home`, identical on host and controller |
+
+On Windows, podman-compose rewrites plain bind sources (`/mnt/c/...` becomes `/mnt/c/mnt/c/...`), so `docker-compose.yml` uses a bind-backed volume whose `driver_opts.device` is passed through untouched. Prefer a native Linux filesystem: on a `/mnt/c` share Gradle occasionally reports an unreadable output directory, because drvfs returns transient I/O errors under load.
+
+### 🩺 Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `Invalid username or token` at checkout | The repository is private: `GITHUB_TOKEN` needs `repo` scope. JCasC renders it only at controller start, so recreate the container after changing it. |
+| Agent workspace is empty, or `permission denied` on `/var/jenkins_home` | `JENKINS_HOME` differs between host and controller. Point `JENKINS_HOME_PATH` at the absolute path of `.ci/jenkins_home`. |
+| Jenkins cannot start the builder image | Check the registry (`curl localhost:5000/v2/`) and run `PUSH_BUILDER_IMAGE=1 ./scripts/build-android-builder.sh`. |
+| `koverVerify` fails | Read `build/reports/kover/html/index.html`; add tests instead of lowering the bound. |
+| `verifyRoborazziDebug` fails | Inspect `build/outputs/roborazzi/*_compare.png`; re-record only when the UI change is intended. |
+| SonarQube reports "Not authorized" | Regenerate the token with `scripts/sonar-bootstrap.sh` and update `.env`. |
+| Everything unresponsive mid-build | Controller, SonarQube, Postgres and the agent share one VM: run one build at a time and keep `disableConcurrentBuilds()`. |
+| `Accessing unreadable inputs or outputs is not supported` | Workspace on a Windows `/mnt/c` share (drvfs). Move `JENKINS_HOME_PATH` to the VM disk or re-run; it is a transient I/O failure. |
+
+### 📸 Evidence
+
+![SonarQube dashboard with a passing quality gate](docs/screenshots/sonarqube-dashboard.png)
+
+The analysis is submitted with a `GLOBAL_ANALYSIS_TOKEN`: it can upload analyses but cannot browse the UI, which is the least-privilege choice for CI. The Kover report is archived with `publishHTML`, so it survives the workspace cleanup:
+
+![Kover coverage report published by the pipeline](docs/screenshots/kover-coverage.png)
+
+![QA download portal listing the published APK](docs/screenshots/apk-portal.png)
+
+`Build APK` copies the debug artefact into the shared `qa_downloads` volume, which `apk-server` serves as a plain directory listing on `http://localhost:8085`.
 
 ## 🚀 Getting started
 
@@ -384,13 +445,9 @@ All images below are **the committed Roborazzi goldens**, so they are regenerate
 - **One branch, one job.** The demo runs a single-branch pipeline to fit the 6 GiB VM; the multibranch job is removed while demoing.
 - **Not benchmarked.** Startup time, frame timing and memory are not measured.
 
-## 📚 Documentation
+## 📚 Assets
 
-- [Technical standards](docs/standards.md) — module types, dependency rules, Gitflow, commit conventions.
-- [CI/CD](docs/ci-cd.md) — bootstrap, pipeline stages, `JENKINS_HOME`, troubleshooting.
-- [Data layer](docs/FASE3_DATA_LAYER.md) — cache-first design notes.
-- [Software requirements](SRS.txt) — original SRS (Spanish).
-- [Font licences](docs/licenses) — OFL for Bangers and Nunito.
+Everything a reader needs lives in this README. The repository keeps only assets under `docs/`: the four CI/CD captures in `docs/screenshots/` and the bundled font licences (OFL) in `docs/licenses/`. The application goldens stay next to their tests, because the test suite regenerates them.
 
 ## 📄 License
 
