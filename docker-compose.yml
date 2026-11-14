@@ -8,15 +8,20 @@ services:
       - "${JENKINS_PORT:-8080}:8080"
       - "50000:50000"
     volumes:
-      - jenkins_home:/var/jenkins_home
+      # Docker-out-of-Docker: the pipeline agent bind-mounts the workspace by its
+      # absolute path, so JENKINS_HOME must be the same path on the host and in
+      # the controller. A bind-backed volume (see the volumes section) mounts the
+      # git-ignored .ci/ directory at that identical absolute path.
+      - jenkins_home:${JENKINS_HOME_PATH:?set JENKINS_HOME_PATH in .env}
       - /var/run/docker.sock:/var/run/docker.sock
       - ./jenkins/plugins.txt:/usr/share/jenkins/ref/plugins.txt
-      - ./jenkins/casc.yaml:/var/jenkins_home/casc.yaml
+      - ./jenkins/casc.yaml:${JENKINS_HOME_PATH:?set JENKINS_HOME_PATH in .env}/casc.yaml
       - ./scripts:/scripts:ro
       - qa_downloads:/var/jenkins_home/qa_downloads
     environment:
       - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
-      - CASC_JENKINS_CONFIG=/var/jenkins_home/casc.yaml
+      - JENKINS_HOME=${JENKINS_HOME_PATH:?set JENKINS_HOME_PATH in .env}
+      - CASC_JENKINS_CONFIG=${JENKINS_HOME_PATH:?set JENKINS_HOME_PATH in .env}/casc.yaml
       - GITHUB_USERNAME=${GITHUB_USERNAME}
       - GITHUB_TOKEN=${GITHUB_TOKEN}
       - SONAR_TOKEN=${SONAR_TOKEN}
@@ -39,6 +44,12 @@ services:
       - "${SONAR_PORT:-9000}:9000"
     environment:
       - SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true
+      # The whole stack shares one Podman VM, so each SonarQube process gets a
+      # small fixed heap instead of the 1-2 GB defaults. 512m is the minimum the
+      # embedded Elasticsearch accepts.
+      - SONAR_WEB_JAVAOPTS=-Xms128m -Xmx512m
+      - SONAR_CE_JAVAOPTS=-Xms128m -Xmx512m
+      - SONAR_SEARCH_JAVAOPTS=-Xms512m -Xmx512m
       - "SONAR_JDBC_URL=jdbc:postgresql://postgres:5432/${SONAR_DB_NAME:-sonar}"
       - "SONAR_JDBC_USERNAME=${SONAR_DB_USER:-sonar}"
       - "SONAR_JDBC_PASSWORD=${SONAR_DB_PASSWORD:?set SONAR_DB_PASSWORD in .env}"
@@ -90,7 +101,16 @@ services:
 
 volumes:
   jenkins_home:
+    # Bind-backed volume: the device is a real host directory, mounted at the very
+    # same absolute path inside the controller. Podman passes driver_opts.device
+    # through untouched, which a plain bind source does not (podman-compose on
+    # Windows rewrites it to C:\... -> /mnt/c/mnt/c/...).
+    name: jenkins_home
     driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${JENKINS_HOME_PATH:?set JENKINS_HOME_PATH in .env}
   gradle_cache:
     name: gradle-cache
     driver: local

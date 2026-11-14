@@ -52,6 +52,52 @@ SONAR_URL=http://localhost:9000 sh scripts/sonar-bootstrap.sh
 
 Paste the printed token into `.env` as `SONAR_TOKEN` and restart Jenkins.
 
+### `JENKINS_HOME` and Docker-out-of-Docker
+
+The pipeline agent is a container started through the Podman socket. The
+docker-workflow plugin bind-mounts the workspace by its **absolute path**, so
+`JENKINS_HOME` must be the same path inside the controller and on the host.
+Otherwise the agent gets an empty directory and every `sh` step sees no sources.
+
+The Jenkins home therefore lives in the project (`.ci/jenkins_home`, git-ignored)
+and `docker-compose.yml` mounts it at that **identical absolute path**. One
+variable drives both sides:
+
+| Variable | Meaning |
+| --- | --- |
+| `JENKINS_HOME_PATH` | Absolute path of `.ci/jenkins_home`, identical on the host and inside the controller |
+
+`docker-compose.yml` cannot use a plain bind mount here: on Windows
+podman-compose rewrites every bind source to `C:\...`, so `/mnt/c/...` would
+become `/mnt/c/mnt/c/...`. It uses a bind-backed volume instead, whose
+`driver_opts.device` is passed through untouched:
+
+```yaml
+volumes:
+  jenkins_home:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: ${JENKINS_HOME_PATH}
+```
+
+Set it to an absolute path **in the Podman machine's filesystem**:
+
+```dotenv
+# Podman for Windows (WSL2): the project lives under /mnt/c
+JENKINS_HOME_PATH=/mnt/c/Users/you/test_simpson/.ci/jenkins_home
+# Linux
+JENKINS_HOME_PATH=/home/you/test_simpson/.ci/jenkins_home
+```
+
+Keep the Jenkins home on a native Linux filesystem when you can: on a Windows
+`/mnt/c` share Gradle occasionally reports an unreadable output directory
+(`Accessing unreadable inputs or outputs is not supported`) because drvfs
+returns transient I/O errors under load. If that happens, move
+`JENKINS_HOME_PATH` to a directory on the Podman VM disk, for example
+`/var/lib/jenkins_home`, and mount it with the same path on both sides.
+
 ## 3. Pipeline
 
 `Jenkinsfile` has two top-level stages:
@@ -147,8 +193,12 @@ with `verifyRoborazziDebug`. Failed comparisons are archived from
 
 | Symptom | Fix |
 | --- | --- |
+| `Invalid username or token` at checkout | The repository is **private**: `GITHUB_TOKEN` must hold a token with `repo` scope. JCasC renders it only at controller start, so recreate the container after changing it. |
+| `make cli opts(): making volume mountpoint ... /var/jenkins_home: permission denied`, or the agent workspace is empty | `JENKINS_HOME` differs between host and controller. Set `JENKINS_HOME_PATH` to the absolute path of `.ci/jenkins_home` (see §2). |
 | Jenkins cannot start the builder image | Confirm the registry is up (`curl localhost:5000/v2/`) and `PUSH_BUILDER_IMAGE=1 ./scripts/build-android-builder.sh` ran. |
 | `koverVerify` fails | Read `build/reports/kover/html/index.html`; add tests rather than lowering the bound. |
 | `verifyRoborazziDebug` fails | Inspect `build/outputs/roborazzi/*_compare.png`; re-record only when the UI change is intended. |
 | SonarQube reports "Not authorized" | Regenerate the token with `scripts/sonar-bootstrap.sh` and update `.env`. |
 | SonarQube container restarts | `SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true` is already set; check the Postgres volume. |
+| Everything becomes unresponsive mid-build | The controller, SonarQube, Postgres and the Gradle agent share one Podman VM. On a small host (8 GB) run one build at a time, keep `disableConcurrentBuilds()` enabled and stop the multibranch job while demoing the single-branch pipeline. |
+| `Cannot access output property ... Accessing unreadable inputs or outputs is not supported` / `Could not read directory path` | The workspace sits on a Windows `/mnt/c` share (drvfs). Move `JENKINS_HOME_PATH` to a directory on the Podman VM disk (see §2) or re-run; the error is a transient drvfs I/O failure. |

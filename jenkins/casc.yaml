@@ -58,10 +58,9 @@ jobs:
             scm {
               git {
                 remote {
-                  // The repository is public, so the pipeline job clones it
-                  // anonymously. The credential is only needed by the GitHub
-                  // Branch Source job below (API access + commit statuses).
+                  // The repository is private, so the job needs the token to clone it.
                   url('https://github.com/sergio11/test_simpson.git')
+                  credentials('github-credentials')
                 }
                 branch('*/main')
               }
