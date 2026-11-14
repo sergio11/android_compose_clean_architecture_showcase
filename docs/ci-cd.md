@@ -189,7 +189,41 @@ Goldens are recorded with `./gradlew recordRoborazziDebug` and verified in CI
 with `verifyRoborazziDebug`. Failed comparisons are archived from
 `build/outputs/roborazzi/`.
 
-## 7. Troubleshooting
+## 7. Screenshots of the running stack
+
+These captures come from a real run on the local stack (Podman, single-branch
+`simpsons-explorer-build` job, commit `ce8212f`). Build #1 is green: the five
+stages pass, the 80 % Kover bound holds, the SonarQube quality gate reports
+*Passed* and the debug APK lands in the QA portal.
+
+![Jenkins Stage View after a green build](ci-cd/jenkins-pipeline.png)
+
+The Stage View summarises the pipeline: `Infrastructure Warmup` (builder image
+check), `Android CI` with the nested `Preparation`, `Verify & Test`,
+`SonarQube` and `Build APK` stages, plus the declarative post actions. The
+SonarQube quality gate badge and the archived `app-debug.apk` sit above it.
+
+![Kover coverage report published by the pipeline](ci-cd/kover-coverage.png)
+
+`publishHTML` copies the Kover report into the build, so it survives the
+`cleanWs` in the post section. The report breaks coverage down per package and
+per module, and `koverVerify` enforces the same 80 % line bound that the local
+build uses.
+
+![SonarQube dashboard with a passing quality gate](ci-cd/sonarqube-dashboard.png)
+
+The analysis is submitted by the `SonarQube` stage with a
+`GLOBAL_ANALYSIS_TOKEN` (it can upload analyses but cannot browse the UI, which
+is the least-privilege choice for CI). The dashboard shows the aggregate
+coverage, the issues by severity and the duplicated-lines ratio.
+
+![QA download portal listing the published APK](ci-cd/apk-portal.png)
+
+`Build APK` copies the debug artefact into the shared `qa_downloads` volume,
+which the `apk-server` container serves as a plain directory listing on
+`http://localhost:8085`.
+
+## 8. Troubleshooting
 
 | Symptom | Fix |
 | --- | --- |
