@@ -4,7 +4,6 @@ pipeline {
     environment {
         SONAR_HOST_URL = 'http://sonarqube:9000'
         ANDROID_HOME = '/opt/android-sdk-linux'
-        COVERAGE_PERCENTAGE = 'N/A'
         GRADLE_OPTS = "-Xmx1536m -Dorg.gradle.jvmargs='-Xmx1536m' -Dorg.gradle.daemon=false -Dorg.gradle.parallel=false -Dorg.gradle.workers.max=2 -Dorg.gradle.configuration-cache=false"
 
         BUILDER_IMAGE = 'localhost:5000/vgdiscovery-android-builder:android-sdk-37'
@@ -93,6 +92,10 @@ pipeline {
                             echo ''
 
                             def threshold = env.MIN_LINE_COVERAGE_PERCENT.toDouble()
+                            // The root report duplicates every module, so the aggregate
+                            // is the sum of the per-module counters.
+                            def aggregateCovered = 0
+                            def aggregateMissed = 0
                             reportPaths.each { path ->
                                 def moduleName = path
                                     .replace('./', '')
@@ -123,9 +126,18 @@ pipeline {
 
                                 echo String.format(' %-45s  %-10s  %s', moduleName, pctText, meetsBound ? 'OK' : 'LOW')
 
-                                if (moduleName == 'root' && pct != null) {
-                                    env.COVERAGE_PERCENTAGE = String.format('%.1f', pct)
+                                if (moduleName != 'root') {
+                                    aggregateCovered += covered
+                                    aggregateMissed += missed
                                 }
+                            }
+
+                            def aggregateTotal = aggregateCovered + aggregateMissed
+                            if (aggregateTotal > 0) {
+                                def aggregatePct = String.format('%.1f', aggregateCovered * 100.0d / aggregateTotal)
+                                currentBuild.description = "${aggregatePct}%"
+                                echo ''
+                                echo "Aggregate line coverage: ${aggregatePct}% (gate: ${env.MIN_LINE_COVERAGE_PERCENT}%)"
                             }
 
                             echo ''
@@ -209,11 +221,10 @@ pipeline {
                 script {
                     echo 'Final Build Summary'
                     echo ''
-                    def coverageSummary = (env.COVERAGE_PERCENTAGE == 'N/A') ? 'N/A' : "${env.COVERAGE_PERCENTAGE}%"
                     echo "Build: #${env.BUILD_NUMBER}"
                     echo "Status: ${currentBuild.result}"
                     echo "Commit: ${env.GIT_COMMIT_SHORT ?: 'N/A'}"
-                    echo "Coverage: ${coverageSummary}"
+                    echo "Coverage: ${currentBuild.description ?: 'N/A'}"
                     echo ''
                     cleanWs(deleteDirs: true)
                 }
