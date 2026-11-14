@@ -52,7 +52,7 @@
 
 ### Module Types
 - `:app`: entry point, DI initialization.
-- `:feature:[name]`: UI features (characters, episodes, favorites).
+- `:core:ui`: every screen (list, detail, search, favorites) plus their ViewModels.
 - `:core:[name]`: design system, shared UI, navigation, domain.
 - `:core:data`: repository implementations.
 - `:infra:[name]`: networking, database, cache.
@@ -61,8 +61,10 @@
 ### Dependency Rules
 - `:core:domain` must not depend on any other module.
 - `:core:data` depends on `:core:domain` and `:infra:*`.
-- `:feature:*` depends on `:core:domain`, `:core:ui` and `:core:navigation`.
 - `:core:ui` depends on `:core:designsystem` and `:core:domain`; never the reverse.
+- Screens are grouped by feature inside `:core:ui`, not in separate modules: the
+  presentation layer is small enough that extra modules would only add build
+  overhead.
 
 ## 4. Testing Standards
 

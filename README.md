@@ -9,13 +9,12 @@ palette and the Bangers + Nunito type pairing.
 - **Clean Architecture**: Presentation, Domain, Data and Infra layers.
 - **Offline-First**: Multi-level caching (memory + Room).
 - **ROP**: Railway Oriented Programming for functional error handling.
-- **Modularization**: Feature-based and layer-based modules.
+- **Modularization**: Layer-based modules with a shared presentation layer.
 - **MVI**: Unidirectional state, events and one-shot effects per screen.
 - **SOLID / GRASP**: Single responsibility, dependency inversion, information expert.
 
 ```
 :app
- ├── :feature:characters :feature:episodes :feature:favorites
  ├── :core:ui :core:designsystem :core:navigation :core:domain
  └── :core:data
       ├── :infra:network :infra:database :infra:cache
