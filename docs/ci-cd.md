@@ -192,9 +192,9 @@ with `verifyRoborazziDebug`. Failed comparisons are archived from
 ## 7. Screenshots of the running stack
 
 These captures come from a real run on the local stack (Podman, single-branch
-`simpsons-explorer-build` job, commit `ce8212f`). Build #1 is green: the five
-stages pass, the 80 % Kover bound holds, the SonarQube quality gate reports
-*Passed* and the debug APK lands in the QA portal.
+`simpsons-explorer-build` job). The last build is green: the five stages pass,
+the 80 % Kover bound holds, the SonarQube quality gate reports *Passed* and the
+debug APK lands in the QA portal.
 
 ![Jenkins Stage View after a green build](ci-cd/jenkins-pipeline.png)
 
