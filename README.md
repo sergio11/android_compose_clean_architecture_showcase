@@ -68,70 +68,25 @@ The POC proves the machinery and leaves business rules as an explicit extension 
 Clean Architecture with four concentric layers. Each layer has a Gradle module, so the compiler enforces the dependency rule: nothing points inwards except through an interface.
 
 ```mermaid
-flowchart TB
-    subgraph PRESENTATION["🎨 Presentation"]
-        UI["Compose screens<br/>list · detail · search · episodes · favorites"]
-        VM["ViewModels<br/>MVI state / event / effect"]
-        DS["Design system<br/>tokens · primitives"]
-    end
-
-    subgraph DOMAIN["🧠 Domain — pure Kotlin"]
-        UC["Use cases<br/>GetCharacters · Search · ToggleFavorite …"]
-        MODEL["Models + repository contracts"]
-        ROP["Result / ROP"]
-    end
-
-    subgraph DATA["🗃️ Data"]
-        REPO["Repository implementations"]
-        POLICY["Cache-first policy"]
-    end
-
-    subgraph INFRA["🔌 Infra"]
-        NET[":infra:network<br/>Retrofit + kotlinx.serialization"]
-        DB[":infra:database<br/>Room + DAOs"]
-        MEM[":infra:cache<br/>in-memory store"]
-    end
-
-    UI --> VM
-    DS --> UI
-    VM --> UC
-    UC --> MODEL
-    UC --> ROP
-    UC --> REPO
-    REPO --> POLICY
-    POLICY --> MEM
-    POLICY --> DB
-    POLICY --> NET
+flowchart TD
+    UI[Presentation: Compose + MVI] --> UC[Domain: use cases]
+    UC --> IM[Data: repositories]
+    IM --> MEM[Infra: memory cache]
+    IM --> ROOM[Infra: Room]
+    IM --> API[Infra: Simpsons API]
 ```
 
 ### 🧩 Module graph
 
 ```mermaid
-graph TD
-    APP[":app<br/>entry point · Hilt root"]
-    UI[":core:ui<br/>screens + ViewModels"]
-    DS[":core:designsystem<br/>tokens + primitives"]
-    NAV[":core:navigation<br/>routes + destinations"]
-    DOMAIN[":core:domain<br/>use cases + contracts"]
-    DATA[":core:data<br/>repository implementations"]
-    NET[":infra:network<br/>The Simpsons API"]
-    DB[":infra:database<br/>Room"]
-    MEM[":infra:cache<br/>memory cache"]
-
-    APP --> UI
-    APP --> NAV
-    APP --> DATA
-    APP --> DS
-    UI --> DS
-    UI --> NAV
-    UI --> DOMAIN
-    DATA --> DOMAIN
-    DATA --> NET
-    DATA --> DB
-    DATA --> MEM
-    NET --> DOMAIN
-    DB --> DOMAIN
-    MEM --> DOMAIN
+flowchart LR
+    app[":app"] --> ui[":core:ui"]
+    app --> data[":core:data"]
+    ui --> ds[":core:designsystem"]
+    ui --> nav[":core:navigation"]
+    ui --> domain[":core:domain"]
+    data --> domain
+    data --> infra[":infra:*"]
 ```
 
 **Dependency rules.**
@@ -148,35 +103,16 @@ graph TD
 
 ```mermaid
 sequenceDiagram
-    autonumber
-    participant UI as Compose screen
+    participant UI as Compose
     participant VM as ViewModel
-    participant UC as Use case
     participant R as Repository
-    participant M as Memory cache
-    participant D as Room
-    participant N as Simpsons API
-
-    UI->>VM: UiEvent.Load(page)
-    VM->>UC: invoke(page)
-    UC->>R: getCharacters(page)
-    R->>M: read(page)
-    alt memory hit
-        M-->>R: entries
-    else memory miss
-        R->>D: query(page)
-        alt Room hit and fresh
-            D-->>R: entities
-        else empty or stale
-            R->>N: GET /characters?page=
-            N-->>R: DTOs
-            R->>D: upsert(entities)
-            R->>M: put(entities)
-        end
-    end
-    R-->>UC: Result of CharacterPage
-    UC-->>VM: Success / Failure
-    VM-->>UI: UiState.Content / UiState.Error
+    participant S as Sources
+    UI->>VM: UiEvent
+    VM->>R: use case
+    R->>S: memory, Room, API
+    S-->>R: page
+    R-->>VM: Result
+    VM-->>UI: UiState
 ```
 
 The repository is the only component that knows the order of the sources. A screen never decides whether it is online; it renders a state.
@@ -185,12 +121,10 @@ The repository is the only component that knows the order of the sources. A scre
 
 ```mermaid
 flowchart LR
-    EVENT["UiEvent<br/>user intent"] --> VM["ViewModel<br/>reduce"]
-    VM --> STATE["UiState<br/>immutable snapshot"]
-    VM -.->|"one-shot"| EFFECT["UiEffect<br/>navigate · snackbar"]
-    STATE --> COMPOSE["Compose UI"]
-    EFFECT --> COMPOSE
-    COMPOSE --> EVENT
+    E[UiEvent] --> VM[ViewModel]
+    VM --> S[UiState]
+    S --> U[Compose UI]
+    U --> E
 ```
 
 - `UiState` is a sealed hierarchy with `Loading`, `Content`, `Empty` and `Error` variants, so the compiler refuses a half-rendered screen.
@@ -296,18 +230,6 @@ The design system is itself covered by goldens, so a token change that shifts ev
 
 ## 🧪 Testing strategy
 
-```mermaid
-flowchart TB
-    subgraph PYRAMID["Testing pyramid"]
-        E2E["🔺 UI / Compose flows<br/>few, slow"]
-        INT["🔸 Integration<br/>Room · repositories · converters"]
-        UNIT["🔹 Unit<br/>use cases · mappers · ViewModels"]
-        GOLD["🖼️ Goldens<br/>Roborazzi · every screen state"]
-    end
-    UNIT --> INT --> E2E
-    INT --> GOLD
-```
-
 | Layer | Tooling | What it pins |
 |---|---|---|
 | Domain | JUnit + MockK | Use-case outcomes, `Result` mapping, no Android |
@@ -356,17 +278,11 @@ The coverage bound is declared **once**, in `build.gradle.kts`; the Rake tasks, 
 
 ```mermaid
 flowchart LR
-    DEV["💻 git push"] --> GH["GitHub<br/>sergio11/simpsons_explorer_poc"]
-    GH --> J["Jenkins controller<br/>:8080 · JCasC"]
-    J --> AG["Builder agent<br/>AGP 9.5 · SDK 37"]
-    AG --> SA["detekt + ktlint"]
-    SA --> T["231 tests + 23 goldens"]
-    T --> K["koverVerify ≥ 80 %"]
-    K --> SQ["SonarQube<br/>:9000 · quality gate"]
-    SQ --> APK["app-debug.apk"]
-    APK --> PORTAL["QA portal<br/>:8085"]
-    J -.-> REG["Registry :5000<br/>builder image"]
-    REG -.-> AG
+    P[push] --> V[Verify and Test]
+    V --> K[Kover 80%]
+    K --> S[SonarQube]
+    S --> A[APK]
+    A --> Q[QA portal]
 ```
 
 | Stage | What it does | Cold-cache time (build #1) |
