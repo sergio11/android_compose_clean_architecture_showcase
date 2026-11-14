@@ -7,6 +7,11 @@ credentials:
               id: "sonarqube-token"
               secret: "${SONAR_TOKEN}"
               description: "SonarQube Analysis Token"
+          - string:
+              scope: GLOBAL
+              id: "mobsf-api-key"
+              secret: "${MOBSF_API_KEY}"
+              description: "MobSF REST API Key"
           - usernamePassword:
               scope: GLOBAL
               id: "github-credentials"

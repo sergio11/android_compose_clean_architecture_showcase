@@ -25,6 +25,7 @@ services:
       - GITHUB_USERNAME=${GITHUB_USERNAME}
       - GITHUB_TOKEN=${GITHUB_TOKEN}
       - SONAR_TOKEN=${SONAR_TOKEN}
+      - MOBSF_API_KEY=${MOBSF_API_KEY}
       - "JENKINS_ADMIN_USER=${JENKINS_ADMIN_USER:?set JENKINS_ADMIN_USER in .env}"
       - "JENKINS_ADMIN_PASSWORD=${JENKINS_ADMIN_PASSWORD:?set JENKINS_ADMIN_PASSWORD in .env}"
     env_file: .env
@@ -99,6 +100,37 @@ services:
       - ci-network
     restart: unless-stopped
 
+  mobsf:
+    image: opensecurity/mobile-security-framework-mobsf:latest
+    container_name: simpsons-mobsf
+    ports:
+      - "${MOBSF_PORT:-8000}:8000"
+    environment:
+      # The pipeline only talks to the REST API; the key is the whole auth model.
+      - "MOBSF_API_KEY=${MOBSF_API_KEY:?set MOBSF_API_KEY in .env}"
+      # jadx sizes its heap as 70% of the RAM it can see. Without a cap it would
+      # claim ~4 GB of the 6 GiB VM and starve the controller and the agent.
+      - "JAVA_OPTS=-Xmx1200m"
+      # Bound the slow phases: the gate depends on the manifest and app-security
+      # checks, so code decompilation must never hang the pipeline.
+      - "MOBSF_JADX_TIMEOUT=600"
+      - "MOBSF_SAST_TIMEOUT=600"
+    volumes:
+      # Uploaded APKs, the MobSF database and the generated reports.
+      - mobsf_data:/home/mobsf/.MobSF
+    networks:
+      - ci-network
+    restart: unless-stopped
+    healthcheck:
+      # The image ships python3 but not necessarily curl.
+      test:
+        - "CMD-SHELL"
+        - "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/login/', timeout=5)\" || exit 1"
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 240s
+
 volumes:
   jenkins_home:
     # Bind-backed volume: the device is a real host directory, mounted at the very
@@ -126,6 +158,8 @@ volumes:
     driver: local
   qa_downloads:
     name: qa_downloads
+    driver: local
+  mobsf_data:
     driver: local
 
 networks:

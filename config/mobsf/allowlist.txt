@@ -1,0 +1,14 @@
+# Findings accepted for this POC's artefacts.
+#
+# One substring per line, matched case-insensitively against the finding title.
+# Every high-severity finding that is not listed here fails the build.
+#
+# The pipeline scans the release APK. This POC ships no production signing key
+# (see the disclaimer in README.md), so the artefact is unsigned and MobSF
+# reports it as a high finding. Signing it with a real key removes the entry.
+Missing Code Signing certificate
+
+# Kept so the script can also be run by hand against a debug APK, which is
+# debuggable and signed with the debug keystore by construction.
+Debug Enabled For App
+signed with debug certificate

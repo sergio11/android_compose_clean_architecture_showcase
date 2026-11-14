@@ -3,6 +3,8 @@ pipeline {
 
     environment {
         SONAR_HOST_URL = 'http://sonarqube:9000'
+        MOBSF_URL = 'http://mobsf:8000'
+        MOBSF_FAIL_ON = 'high'
         ANDROID_HOME = '/opt/android-sdk-linux'
         GRADLE_OPTS = "-Xmx1536m -Dorg.gradle.jvmargs='-Xmx1536m' -Dorg.gradle.daemon=false -Dorg.gradle.parallel=false -Dorg.gradle.workers.max=2 -Dorg.gradle.configuration-cache=false"
 
@@ -177,7 +179,7 @@ pipeline {
 
                 stage('Build APK') {
                     steps {
-                        sh './gradlew :app:assembleDebug --no-daemon'
+                        sh './gradlew :app:assembleDebug :app:assembleRelease --no-daemon'
                     }
                     post {
                         success {
@@ -208,6 +210,41 @@ pipeline {
                                 ).trim()
                                 echo "Published: ${publishedName} (sha256: ${sha256})"
                             }
+                        }
+                    }
+                }
+
+                stage('Security Scan (MobSF)') {
+                    steps {
+                        script {
+                            // The gate scans the release artefact: it is the one that
+                            // would ship, and it is small enough for a bounded scan.
+                            def apk = sh(
+                                script: "find app/build/outputs/apk/release -type f -name '*.apk' | head -n 1 || true",
+                                returnStdout: true,
+                            ).trim()
+                            if (!apk) {
+                                error('No release APK to scan: the Build APK stage did not produce one.')
+                            }
+
+                            echo "Scanning ${apk} with MobSF (${env.MOBSF_URL}, fail on ${env.MOBSF_FAIL_ON})..."
+                            withCredentials([string(credentialsId: 'mobsf-api-key', variable: 'MOBSF_API_KEY')]) {
+                                sh "MOBSF_URL='${env.MOBSF_URL}' MOBSF_FAIL_ON='${env.MOBSF_FAIL_ON}' bash ./scripts/mobsf-scan.sh '${apk}' build/reports/mobsf"
+                            }
+                        }
+                    }
+                    post {
+                        always {
+                            archiveArtifacts artifacts: 'build/reports/mobsf/**', allowEmptyArchive: true
+                            publishHTML(target: [
+                                allowMissing: true,
+                                alwaysLinkToLastBuild: true,
+                                keepAll: true,
+                                reportDir: 'build/reports/mobsf',
+                                reportFiles: 'index.html',
+                                reportName: 'MobSF Security Report',
+                                reportTitles: 'MobSF Security Report'
+                            ])
                         }
                     }
                 }

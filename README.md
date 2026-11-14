@@ -4,7 +4,7 @@
 
 [![Kotlin 2.3](https://img.shields.io/badge/Kotlin-2.3.21-7F52FF?style=for-the-badge&logo=kotlin&logoColor=white)](https://kotlinlang.org/)
 [![Jetpack Compose](https://img.shields.io/badge/Jetpack_Compose-BOM_2026.09-4285F4?style=for-the-badge&logo=jetpackcompose&logoColor=white)](https://developer.android.com/jetpack/compose)
-[![Android](https://img.shields.io/badge/Android-compileSdk_37_%7C_minSdk_24-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com/)
+[![Android](https://img.shields.io/badge/Android-compileSdk_37_%7C_minSdk_29-3DDC84?style=for-the-badge&logo=android&logoColor=white)](https://developer.android.com/)
 [![AGP 9.5](https://img.shields.io/badge/AGP-9.5.1-02303A?style=for-the-badge&logo=gradle&logoColor=white)](https://developer.android.com/build)
 [![Hilt 2.60](https://img.shields.io/badge/Hilt-2.60.1-FF6F00?style=for-the-badge)](https://dagger.dev/hilt/)
 [![Room 2.8](https://img.shields.io/badge/Room-2.8.5-003B57?style=for-the-badge&logo=sqlite&logoColor=white)](https://developer.android.com/training/data-storage/room)
@@ -58,10 +58,11 @@ The POC proves the machinery and leaves business rules as an explicit extension 
 - 🧪 **231 unit tests** across domain, data, cache, database and ViewModels.
 - 🖼️ **23 Roborazzi goldens** — light/dark, phone/tablet, and empty/loading/error/content states.
 - 📏 **80 % line coverage gate** enforced by `koverVerify`, aggregated by Kover and reported by SonarQube.
+- 🔐 **APK security gate** — MobSF scans the built artefact and fails on new high-severity findings.
 - 🧹 **Detekt + Ktlint** with a single root configuration for every module.
 - 🎨 **Springfield Cartoon Pop** — a design system with ink borders, offset shadows, Bangers + Nunito and a yellow-led palette.
 - 🏗️ **Zero local SDK** — Gradle runs in a pinned Android SDK 37 builder image under Podman.
-- 🔄 **Five-stage Jenkins pipeline** — warmup, prepare, verify & test, SonarQube, APK; the artefact lands in a QA portal.
+- 🔄 **Six-stage Jenkins pipeline** — warmup, prepare, verify & test, SonarQube, APK, MobSF; the artefact lands in a QA portal.
 
 ## 🏗️ Architecture
 
@@ -191,7 +192,7 @@ The design system is itself covered by goldens, so a token change that shifts ev
 |---|---|---|
 | Language | Kotlin (built-in Kotlin support from AGP 9) | 2.3.21 |
 | Build | Android Gradle Plugin / Gradle | 9.5.1 / 9.9.0 |
-| Platform | compileSdk / targetSdk / minSdk | 37.0 / 36 / 24 |
+| Platform | compileSdk / targetSdk / minSdk | 37.0 / 36 / 29 |
 | UI | Jetpack Compose BOM (Material 3) | 2026.09.00 |
 | DI | Hilt + KSP | 2.60.1 / 2.3.12 |
 | Async | kotlinx.coroutines | 1.11.0 |
@@ -224,11 +225,12 @@ The design system is itself covered by goldens, so a token change that shifts ev
 │   ├── database/             # Room database, DAOs, entities
 │   └── cache/                # in-memory data source
 ├── config/detekt/            # detekt rules
+├── config/mobsf/             # allowlist for the APK security gate
 ├── docs/                     # CI/CD screenshots and font licences
 ├── jenkins/                  # JCasC controller configuration
-├── scripts/                  # builder image, Sonar bootstrap, APK portal
-├── docker-compose.yml        # Jenkins + SonarQube + Postgres + registry + portal
-├── Jenkinsfile               # five-stage declarative pipeline
+├── scripts/                  # builder image, Sonar bootstrap, APK portal, MobSF scan
+├── docker-compose.yml        # Jenkins + SonarQube + MobSF + Postgres + registry + portal
+├── Jenkinsfile               # six-stage declarative pipeline
 └── Rakefile                  # one-command CI and dev workflows
 ```
 
@@ -247,7 +249,8 @@ The design system is itself covered by goldens, so a token change that shifts ev
 | Metric | Value |
 |---|---|
 | Unit tests | **231** (0 failures, 0 skipped) |
-| Line coverage (SonarQube) | **83.7 %** |
+| Line coverage (Kover) | **90.4 %** |
+| Line coverage (SonarQube) | 77.2 % |
 | Branch coverage | 56.6 % |
 | Coverage gate | **80 %** lines, enforced by `koverVerify` |
 | Roborazzi goldens | **23** PNGs |
@@ -274,9 +277,24 @@ Goldens live in `core/designsystem/src/test/screenshots/` and `core/ui/src/test/
 | Line coverage | Kover 0.9.11 + JaCoCo 0.8.16 | `./gradlew koverVerify` (80 %) | ✅ |
 | Visual regression | Roborazzi | `./gradlew verifyRoborazziDebug` | ✅ |
 | Unit tests | JUnit + MockK | `testDebugUnitTest` | ✅ |
-| Aggregated analysis | SonarQube | quality gate on the project | ✅ (reported in the pipeline) |
+| Dependency verification | Gradle + `gradle/verification-metadata.xml` | every resolution | ✅ |
+| Aggregated analysis | SonarQube | quality gate on the project | ✅ |
+| APK security | MobSF + `scripts/mobsf-report.py` | `Security Scan (MobSF)` stage | ✅ |
 
 The coverage bound is declared **once**, in `build.gradle.kts`; the Rake tasks, the pipeline and the code all reference that single number.
+
+### 🧪 SonarQube: from four findings to zero
+
+The first analysis flagged four vulnerabilities. All of them were fixed in code, not silenced:
+
+| Rule | Finding | Fix |
+|---|---|---|
+| `kotlin:S6474` | Dependencies are not verified | `gradle/verification-metadata.xml` pins the SHA-256 of every artefact |
+| `kotlin:S7204` | Release build is not obfuscated | `isMinifyEnabled` + `isShrinkResources` + `app/proguard-rules.pro` |
+| `xml:S6358` | Application data can be backed up | `android:allowBackup="false"` |
+| `xml:S5332` | Clear-text traffic is implicitly allowed | `android:usesCleartextTraffic="false"` (there is no `http://` URL in the code) |
+
+The latest analysis reports **0 open issues**, `Security A`, `Reliability A`, `Maintainability A` and a passing quality gate.
 
 ### 🧭 Conventions
 
@@ -286,6 +304,7 @@ The coverage bound is declared **once**, in `build.gradle.kts`; the Rake tasks, 
 | Compose | `PascalCase` for `Unit` composables, `Modifier` as first optional parameter, state hoisted (`*Screen` owns the ViewModel, `*ScreenContent` is stateless) |
 | Design values | Never hard-coded: `SimpsonsColors`, `Spacing`, `Radius`, `Motion` and `MaterialTheme.typography` only |
 | detekt | `config/detekt/detekt.yml` is the single source of truth (`buildUponDefaultConfig = false`); cyclomatic 18, cognitive 15, long method 60 |
+| Dependencies | `gradle/verification-metadata.xml` pins the SHA-256 of every artefact; refresh it with `./gradlew --write-verification-metadata sha256 <tasks>` |
 | Declarative files | `MagicNumber`, `LongMethod` and `LongParameterList` are excluded for `components/`, `theme/`, `*Screen.kt` and tests |
 | Tests | Live in `src/test/java` next to the code; ViewModels use `MainDispatcherRule` + MockK; goldens are regenerated only for intended UI changes |
 | Branches | `main` releasable, `develop` integrates, `feature/<short>` and `fix/<short>` for work in progress |
@@ -298,17 +317,31 @@ flowchart LR
     P[push] --> V[Verify and Test]
     V --> K[Kover 80%]
     K --> S[SonarQube]
-    S --> A[APK]
-    A --> Q[QA portal]
+    S --> A[Build APK]
+    A --> M[MobSF scan]
+    M --> Q[QA portal]
 ```
 
-| Stage | What it does | Cold-cache time (build #1) |
+| Stage | What it does | Cold-cache time |
 |---|---|---|
 | Infrastructure Warmup | Verifies the pinned builder image | 15 s |
 | Preparation | Checks out, resolves the SDK, warms Gradle | 24 s |
 | Verify & Test | detekt, ktlint, tests, Roborazzi, Kover reports | 29 min 22 s |
 | SonarQube | `./gradlew sonar` + quality gate | 10 min 21 s |
-| Build APK | `assembleDebug`, publishes to the QA portal | 8 min 50 s |
+| Build APK | `assembleDebug` + `assembleRelease`, publishes the debug APK to the QA portal | 8 min 50 s |
+| Security Scan (MobSF) | Static analysis of the release APK; fails on new high findings | ~2 min |
+
+### 🔐 APK security scan (MobSF)
+
+The last stage uploads the **release** APK to [MobSF](https://mobsf.github.io/) and runs its static analysis. The release artefact is the one that would ship, it is small enough for a bounded scan (the 68 MB multi-dex debug APK makes jadx thrash on a 6 GiB VM), and it carries no debug flags, so the verdict is meaningful. `scripts/mobsf-report.py` flattens the app-security, manifest and code checks into one severity table:
+
+| Level | Fails the build |
+|---|---|
+| Critical / High | Yes, unless the title matches `config/mobsf/allowlist.txt` |
+| Medium (warnings, hotspots) | No, reported only |
+| Low / Info | No, reported only |
+
+The allowlist has exactly one entry for this artefact: `Missing Code Signing certificate`. The POC ships no production signing key (see the disclaimer), so the APK is unsigned by design; a signed build removes the entry and nothing else is accepted. The two debug titles stay in the list so the script can also be run by hand against a debug APK. Everything else the scan reports is library-level and medium or below: `ProfileInstallReceiver` exported with a `DUMP` permission, hardcoded-looking hashes inside bundled libraries, and logging calls in Compose internals. The scan is bounded (`MOBSF_JADX_TIMEOUT`/`MOBSF_SAST_TIMEOUT`, 10 min each). The JSON, the PDF and the generated HTML are archived as artefacts and the HTML is published as **MobSF Security Report** next to the Kover report.
 
 ![Jenkins Stage View after a green build](docs/screenshots/jenkins-pipeline.png)
 
@@ -321,6 +354,7 @@ The pipeline runs in a **single-branch job** with `disableConcurrentBuilds()`, b
 | `postgres` | `postgres:17-alpine` | — | SonarQube database |
 | `artifact-registry` | `registry:2` | 5000 | Local registry for the builder image |
 | `apk-server` | `nginx:alpine` | 8085 | QA download portal |
+| `mobsf` | `opensecurity/mobile-security-framework-mobsf` | 8000 | Static security analysis of the APK |
 
 Jenkins is configured through Configuration-as-Code (`jenkins/casc.yaml`): admin user, matrix authorisation, GitHub credentials, the SonarQube server and the pipeline job.
 
@@ -361,7 +395,10 @@ On Windows, podman-compose rewrites plain bind sources (`/mnt/c/...` becomes `/m
 | `koverVerify` fails | Read `build/reports/kover/html/index.html`; add tests instead of lowering the bound. |
 | `verifyRoborazziDebug` fails | Inspect `build/outputs/roborazzi/*_compare.png`; re-record only when the UI change is intended. |
 | SonarQube reports "Not authorized" | Regenerate the token with `scripts/sonar-bootstrap.sh` and update `.env`. |
-| Everything unresponsive mid-build | Controller, SonarQube, Postgres and the agent share one VM: run one build at a time and keep `disableConcurrentBuilds()`. |
+| MobSF stage: `MOBSF_API_KEY is required` | JCasC renders the credential at controller start: set `MOBSF_API_KEY` in `.env` and recreate the Jenkins container. |
+| MobSF stage times out on upload | MobSF is still running its first-start migrations; the script waits up to five minutes. Check `podman logs simpsons-mobsf`. |
+| The whole VM dies during the MobSF stage | jadx sizes its heap from the RAM it can see (~4 GB of the 6 GiB VM). `JAVA_OPTS=-Xmx1200m` in the `mobsf` service keeps it inside its share; `wsl --shutdown` then `podman machine start` recovers the machine. |
+| Everything unresponsive mid-build | Controller, SonarQube, MobSF, Postgres and the agent share one VM: run one build at a time and keep `disableConcurrentBuilds()`. |
 | `Accessing unreadable inputs or outputs is not supported` | Workspace on a Windows `/mnt/c` share (drvfs). Move `JENKINS_HOME_PATH` to the VM disk or re-run; it is a transient I/O failure. |
 
 ### 📸 Evidence

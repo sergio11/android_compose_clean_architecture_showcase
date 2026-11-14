@@ -2,6 +2,7 @@ require 'net/http'
 require 'uri'
 require 'fileutils'
 require 'rbconfig'
+require 'securerandom'
 
 task default: %w[ci:deploy]
 
@@ -44,6 +45,22 @@ def compose_command
   raise 'Neither Docker nor Podman is available/running' unless cli
 
   cli == 'docker' ? 'docker compose' : 'podman compose'
+end
+
+# Fills the machine-specific placeholders of a freshly copied .env: the absolute
+# JENKINS_HOME path (identical on host and controller) and a random MobSF key.
+def rewrite_env_placeholders
+  return unless File.file?('.env')
+
+  content = File.read('.env')
+  home = File.expand_path('.ci/jenkins_home')
+  windows_drive = RbConfig::CONFIG['host_os'] =~ /mswin|mingw/ && home =~ /\A[A-Za-z]:/
+  # Podman runs in a WSL2 machine, which sees C:\ as /mnt/c.
+  home = "/mnt/#{home[0].downcase}#{home[2..].tr('\\', '/')}" if windows_drive && container_cli == 'podman'
+  content = content.gsub(/^JENKINS_HOME_PATH=.*$/, "JENKINS_HOME_PATH=#{home}")
+  content = content.gsub(/^MOBSF_API_KEY=CHANGE_ME.*$/, "MOBSF_API_KEY=#{SecureRandom.hex(16)}")
+  File.write('.env', content)
+  puts "   .env generated (JENKINS_HOME_PATH=#{home})"
 end
 
 def gradle_prefix
@@ -202,13 +219,14 @@ namespace :ci do
       'Jenkins' => "http://localhost:#{env['JENKINS_PORT'] || 8080}/login",
       'SonarQube' => "http://localhost:#{env['SONAR_PORT'] || 9000}",
       'Docker Registry' => "http://localhost:#{env['REGISTRY_PORT'] || 5000}/v2/",
-      'QA Download Portal' => "http://localhost:#{env['APK_PORT'] || 8085}"
+      'QA Download Portal' => "http://localhost:#{env['APK_PORT'] || 8085}",
+      'MobSF' => "http://localhost:#{env['MOBSF_PORT'] || 8000}/login/"
     }
 
     services.each do |name, url|
       puts "   Checking #{name}..."
       ready = false
-      30.times do
+      60.times do
         if url_reachable?(url)
           puts "   #{name} is ready!"
           ready = true
@@ -231,6 +249,7 @@ namespace :ci do
     puts " SonarQube: http://localhost:#{env['SONAR_PORT'] || 9000} (see scripts/sonar-bootstrap.sh)"
     puts " Docker Registry: http://localhost:#{env['REGISTRY_PORT'] || 5000}"
     puts " QA Download Portal: http://localhost:#{env['APK_PORT'] || 8085}"
+    puts " MobSF: http://localhost:#{env['MOBSF_PORT'] || 8000} (REST API key in .env)"
     puts "\n Useful commands:"
     puts '   rake ci:logs      - View logs'
     puts '   rake ci:status    - Check status'
@@ -339,7 +358,10 @@ task :check_docker do
 end
 
 task :check_env_file do
-  FileUtils.cp('.env.example', '.env') if !File.file?('.env') && File.file?('.env.example')
+  if !File.file?('.env') && File.file?('.env.example')
+    FileUtils.cp('.env.example', '.env')
+    rewrite_env_placeholders
+  end
 end
 
 task :check_deployment_file do
