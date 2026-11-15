@@ -118,6 +118,32 @@ def collect(report: dict) -> dict[tuple[str, str], dict]:
     return findings
 
 
+# The report is published by htmlpublisher, whose Content-Security-Policy is
+# `style-src 'self'`: an inline <style> block is blocked and the page renders
+# unstyled, so the rules live in a sibling file instead.
+STYLESHEET = """body { font-family: -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; color: #1f2328; }
+h1 { font-size: 22px; margin-bottom: 4px; }
+.meta { color: #57606a; font-size: 13px; margin-bottom: 16px; }
+.verdict { display: inline-block; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 13px; }
+.verdict.pass { background: #dafbe1; color: #116329; }
+.verdict.fail { background: #ffebe9; color: #a40e26; }
+.counts { display: flex; gap: 12px; margin: 16px 0; flex-wrap: wrap; }
+.count { border: 1px solid #d0d7de; border-radius: 8px; padding: 8px 14px; min-width: 90px; }
+.count strong { display: block; font-size: 20px; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { border: 1px solid #d0d7de; padding: 8px; text-align: left; vertical-align: top; }
+th { background: #f6f8fa; }
+.badge { padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #fff; }
+.badge.critical { background: #6e1010; }
+.badge.high { background: #cf222e; }
+.badge.medium { background: #bf8700; }
+.badge.low { background: #0969da; }
+.badge.info { background: #6e7781; }
+.empty { color: #57606a; text-align: center; }
+footer { margin-top: 24px; color: #57606a; font-size: 12px; }
+"""
+
+
 def render_html(meta: dict, rows: list[dict], allowlisted: list[dict], fail_on: str, failed: bool) -> str:
     counts = {level: sum(1 for r in rows if r["severity"] == level) for level in SEVERITY_ORDER}
 
@@ -153,28 +179,7 @@ def render_html(meta: dict, rows: list[dict], allowlisted: list[dict], fail_on: 
 <head>
 <meta charset="utf-8">
 <title>MobSF security report</title>
-<style>
-  body {{ font-family: -apple-system, Segoe UI, Roboto, sans-serif; margin: 24px; color: #1f2328; }}
-  h1 {{ font-size: 22px; margin-bottom: 4px; }}
-  .meta {{ color: #57606a; font-size: 13px; margin-bottom: 16px; }}
-  .verdict {{ display: inline-block; padding: 4px 10px; border-radius: 6px; font-weight: 700; font-size: 13px; }}
-  .verdict.pass {{ background: #dafbe1; color: #116329; }}
-  .verdict.fail {{ background: #ffebe9; color: #a40e26; }}
-  .counts {{ display: flex; gap: 12px; margin: 16px 0; flex-wrap: wrap; }}
-  .count {{ border: 1px solid #d0d7de; border-radius: 8px; padding: 8px 14px; min-width: 90px; }}
-  .count strong {{ display: block; font-size: 20px; }}
-  table {{ border-collapse: collapse; width: 100%; font-size: 13px; }}
-  th, td {{ border: 1px solid #d0d7de; padding: 8px; text-align: left; vertical-align: top; }}
-  th {{ background: #f6f8fa; }}
-  .badge {{ padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #fff; }}
-  .badge.critical {{ background: #6e1010; }}
-  .badge.high {{ background: #cf222e; }}
-  .badge.medium {{ background: #bf8700; }}
-  .badge.low {{ background: #0969da; }}
-  .badge.info {{ background: #6e7781; }}
-  .empty {{ color: #57606a; text-align: center; }}
-  footer {{ margin-top: 24px; color: #57606a; font-size: 12px; }}
-</style>
+<link rel="stylesheet" href="report.css">
 </head>
 <body>
 <h1>MobSF security report</h1>
@@ -249,6 +254,7 @@ def main() -> int:
     (args.output_dir / "index.html").write_text(
         render_html(meta, rows, allowlisted, args.fail_on, failed), encoding="utf-8"
     )
+    (args.output_dir / "report.css").write_text(STYLESHEET, encoding="utf-8")
 
     counts = {level: sum(1 for r in rows if r["severity"] == level) for level in SEVERITY_ORDER}
     summary = [
