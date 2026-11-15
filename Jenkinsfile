@@ -228,8 +228,11 @@ pipeline {
                             }
 
                             echo "Scanning ${apk} with MobSF (${env.MOBSF_URL}, fail on ${env.MOBSF_FAIL_ON})..."
+                            // A docker agent does not forward withCredentials variables to the
+                            // container, so the key is passed on the command line; Jenkins masks
+                            // it in the console output.
                             withCredentials([string(credentialsId: 'mobsf-api-key', variable: 'MOBSF_API_KEY')]) {
-                                sh "MOBSF_URL='${env.MOBSF_URL}' MOBSF_FAIL_ON='${env.MOBSF_FAIL_ON}' bash ./scripts/mobsf-scan.sh '${apk}' build/reports/mobsf"
+                                sh "MOBSF_URL='${env.MOBSF_URL}' MOBSF_FAIL_ON='${env.MOBSF_FAIL_ON}' MOBSF_API_KEY='${MOBSF_API_KEY}' bash ./scripts/mobsf-scan.sh '${apk}' build/reports/mobsf"
                             }
                         }
                     }

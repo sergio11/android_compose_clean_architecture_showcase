@@ -254,7 +254,7 @@ The design system is itself covered by goldens, so a token change that shifts ev
 | Branch coverage | 56.6 % |
 | Coverage gate | **80 %** lines, enforced by `koverVerify` |
 | Roborazzi goldens | **23** PNGs |
-| Lines of Kotlin | 5 078 (ncloc) |
+| Lines of Kotlin | 5 079 (ncloc) |
 
 ```bash
 # Everything the pipeline runs
@@ -409,6 +409,10 @@ The analysis is submitted with a `GLOBAL_ANALYSIS_TOKEN`: it can upload analyses
 
 ![Kover coverage report published by the pipeline](docs/screenshots/kover-coverage.png)
 
+The MobSF stage publishes its own report next to the Kover one, with the verdict, the severity counts and every finding the static analysis produced:
+
+![MobSF security report published by the pipeline](docs/screenshots/mobsf-report.png)
+
 ![QA download portal listing the published APK](docs/screenshots/apk-portal.png)
 
 `Build APK` copies the debug artefact into the shared `qa_downloads` volume, which `apk-server` serves as a plain directory listing on `http://localhost:8085`.
@@ -484,7 +488,7 @@ All images below are **the committed Roborazzi goldens**, so they are regenerate
 
 ## 📚 Assets
 
-Everything a reader needs lives in this README. The repository keeps only assets under `docs/`: the four CI/CD captures in `docs/screenshots/` and the bundled font licences (OFL) in `docs/licenses/`. The application goldens stay next to their tests, because the test suite regenerates them.
+Everything a reader needs lives in this README. The repository keeps only assets under `docs/`: the five CI/CD captures in `docs/screenshots/` and the bundled font licences (OFL) in `docs/licenses/`. The application goldens stay next to their tests, because the test suite regenerates them.
 
 ## 📄 License
 
