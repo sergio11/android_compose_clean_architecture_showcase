@@ -325,12 +325,13 @@ flowchart LR
 
 | Stage | What it does | Last green build |
 |---|---|---|
-| Infrastructure Warmup | Verifies the pinned builder image | 15 s |
-| Preparation | Checks out, resolves the SDK, warms Gradle | 24 s |
-| Verify & Test | detekt, ktlint, tests, Roborazzi, Kover reports | 29 min 22 s |
-| SonarQube | `./gradlew sonar` + quality gate | 10 min 21 s |
-| Build APK | `assembleDebug` + `assembleRelease`, publishes the debug APK to the QA portal | 8 min 50 s |
-| Security Scan (MobSF) | Static analysis of the release APK; fails on new high findings | ~2 min |
+| Infrastructure Warmup | Verifies the pinned builder image | 30 s |
+| Android CI | Provisions the Gradle agent container (SDK 37 image) | 19 s |
+| Preparation | Checks out, writes `local.properties`, captures the commit metadata | 41 s |
+| Verify & Test | detekt, ktlint, tests, Roborazzi, Kover reports | 19 min 25 s |
+| SonarQube | `./gradlew sonar` + quality gate | 10 min 6 s |
+| Build APK | `assembleDebug` + `assembleRelease`, publishes the debug APK to the QA portal | 8 min 30 s |
+| Security Scan (MobSF) | Static analysis of the release APK; fails on new high findings | 2 min 24 s |
 
 ### 🔐 APK security scan (MobSF)
 
