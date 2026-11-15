@@ -13,6 +13,7 @@
 [![Roborazzi](https://img.shields.io/badge/Roborazzi-23_goldens-7B1FA2?style=for-the-badge)](https://github.com/takahirom/roborazzi)
 [![Jenkins](https://img.shields.io/badge/Jenkins-pipeline-D24939?style=for-the-badge&logo=jenkins&logoColor=white)](https://www.jenkins.io/)
 [![SonarQube](https://img.shields.io/badge/SonarQube-quality_gate-4E9BCD?style=for-the-badge&logo=sonarqube&logoColor=white)](https://www.sonarsource.com/products/sonarqube/)
+[![MobSF](https://img.shields.io/badge/MobSF-APK_security_gate-FF6C37?style=for-the-badge)](https://mobsf.github.io/)
 [![Podman](https://img.shields.io/badge/Podman-no_local_SDK-892CA0?style=for-the-badge&logo=podman&logoColor=white)](https://podman.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](#-license)
 
@@ -20,7 +21,7 @@
 
 Simpsons Explorer is a local Proof of Concept for a **production-shaped Android app**: the UI is a custom comic design system, the domain is pure Kotlin, the data layer is cache-first, and the whole quality gate — static analysis, tests, coverage and visual regression — runs in containers.
 
-> **In one paragraph:** Compose screens emit MVI intents to ViewModels that only depend on use cases. Use cases speak a `Result`-based domain and know nothing about Android. Repositories answer from an in-memory cache, then Room, then the public Simpsons API, so a cold start with no network still renders the last known Springfield. Kover enforces 80 % line coverage, Roborazzi compares 23 goldens (light/dark, phone/tablet, empty/loading/error/content), detekt and ktlint gate the code style, SonarQube aggregates the analysis, and Jenkins builds the debug APK inside an SDK 37 image and publishes it to a QA portal.
+> **In one paragraph:** Compose screens emit MVI intents to ViewModels that only depend on use cases. Use cases speak a `Result`-based domain and know nothing about Android. Repositories answer from an in-memory cache, then Room, then the public Simpsons API, so a cold start with no network still renders the last known Springfield. Kover enforces 80 % line coverage, Roborazzi compares 23 goldens (light/dark, phone/tablet, empty/loading/error/content), detekt and ktlint gate the code style, SonarQube aggregates the analysis, Jenkins builds the debug and release APKs inside an SDK 37 image, MobSF scans the release artefact for security regressions, and the QA portal serves the result.
 
 ---
 
@@ -322,7 +323,7 @@ flowchart LR
     M --> Q[QA portal]
 ```
 
-| Stage | What it does | Cold-cache time |
+| Stage | What it does | Last green build |
 |---|---|---|
 | Infrastructure Warmup | Verifies the pinned builder image | 15 s |
 | Preparation | Checks out, resolves the SDK, warms Gradle | 24 s |
@@ -481,9 +482,9 @@ All images below are **the committed Roborazzi goldens**, so they are regenerate
 
 - **No production backend.** The app reads the public [The Simpsons API](https://thesimpsonsapi.com/); there is no server component in this repository.
 - **No authentication, no user accounts.** Favorites are local.
-- **No release pipeline.** The pipeline publishes a debug APK; signing, Play Store delivery and ProGuard/R8 release validation are out of scope.
+- **No signed release.** The pipeline assembles a minified release APK and scans it with MobSF, but there is no signing key, no Play Store delivery and no store-track automation.
 - **No instrumentation tests on a device.** UI flows run through Robolectric + Compose test. `app/src/androidTest` contains a navigation smoke test, but the pipeline has no emulator, so it is not part of the gate.
-- **One branch, one job.** The demo runs a single-branch pipeline to fit the 6 GiB VM; the multibranch job is removed while demoing.
+- **One branch, one job.** The demo runs the single-branch pipeline to fit the 6 GiB VM; the multibranch job is declared in JCasC but not built during the demo.
 - **Not benchmarked.** Startup time, frame timing and memory are not measured.
 
 ## 📚 Assets
