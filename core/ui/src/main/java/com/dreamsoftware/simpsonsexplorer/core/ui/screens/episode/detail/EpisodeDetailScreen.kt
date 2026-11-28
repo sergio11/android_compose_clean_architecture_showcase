@@ -97,9 +97,14 @@ fun EpisodeDetailScreenContent(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(paddingValues)
+                        .padding(top = paddingValues.calculateTopPadding())
                         .verticalScroll(rememberScrollState())
-                        .padding(Spacing.md),
+                        .padding(
+                            start = Spacing.md,
+                            end = Spacing.md,
+                            top = Spacing.md,
+                            bottom = paddingValues.calculateBottomPadding() + Spacing.md,
+                        ),
                     verticalArrangement = Arrangement.spacedBy(Spacing.md),
                 ) {
                     DetailHero(

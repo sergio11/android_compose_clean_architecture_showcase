@@ -87,7 +87,7 @@ fun SearchScreenContent(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(paddingValues),
+                .padding(top = paddingValues.calculateTopPadding()),
         ) {
             SimpsonsSearchField(
                 query = state.query,
@@ -107,7 +107,12 @@ fun SearchScreenContent(
 
                     state.results.isNotEmpty() -> LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(Spacing.md),
+                        contentPadding = PaddingValues(
+                            start = Spacing.md,
+                            end = Spacing.md,
+                            top = Spacing.md,
+                            bottom = paddingValues.calculateBottomPadding() + Spacing.md,
+                        ),
                         verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                     ) {
                         items(items = state.results, key = { it.id }) { character ->
