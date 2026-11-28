@@ -35,6 +35,8 @@ Simpsons Explorer is a local Proof of Concept for a **production-shaped Android 
 
 This repository is an engineering experiment meant to be read and run locally. It is a POC, not a published product: there is no Play Store release, no analytics, no crash reporting, no remote feature flags and no production signing. The Jenkins/SonarQube stack is a demo environment pinned to a single Podman VM, not a hardened CI platform.
 
+> **Unofficial fan project — portfolio only.** This app is not affiliated with, endorsed by, or connected to Disney, 20th Century Fox, or the creators of *The Simpsons*. No official logos, images, or assets from the franchise are used; all artwork is original code-drawn primitives. The name and theme are used solely as a demo context for an Android portfolio POC. Do not redistribute as official merchandise or publish to app stores under this branding.
+
 ## 🎯 Project goal
 
 The goal is to make the *whole* Android delivery path visible: from a Compose screen to the API call that feeds it, and from a commit to an APK that a QA portal serves. The interesting parts are the boundaries that are easy to get wrong in an Android codebase:
