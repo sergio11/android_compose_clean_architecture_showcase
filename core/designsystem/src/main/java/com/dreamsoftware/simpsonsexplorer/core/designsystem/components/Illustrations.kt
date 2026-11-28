@@ -1,14 +1,22 @@
 package com.dreamsoftware.simpsonsexplorer.core.designsystem.components
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.dreamsoftware.simpsonsexplorer.core.designsystem.SimpsonsColors
@@ -129,15 +137,28 @@ fun StarBurstIllustration(
 }
 
 /**
- * Static progress ring. It deliberately has no animation so loading screenshots
- * are reproducible.
+ * Animated progress ring for physical devices and interactive use.
  */
 @Composable
 fun LoadingRing(
     modifier: Modifier = Modifier,
     size: Dp = 72.dp,
 ) {
-    Canvas(modifier = modifier.size(size)) {
+    val infiniteTransition = rememberInfiniteTransition(label = "LoadingRingTransition")
+    val angle by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 360f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "LoadingRingAngle",
+    )
+    Canvas(
+        modifier = modifier
+            .size(size)
+            .graphicsLayer(rotationZ = angle),
+    ) {
         val stroke = this.size.minDimension * 0.12f
         drawCircle(
             color = SimpsonsColors.ink.copy(alpha = 0.15f),

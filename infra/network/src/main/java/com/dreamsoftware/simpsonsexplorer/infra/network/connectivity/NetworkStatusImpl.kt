@@ -1,5 +1,6 @@
 ﻿package com.dreamsoftware.simpsonsexplorer.infra.network.connectivity
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -16,6 +17,7 @@ class NetworkStatusImpl @Inject constructor(
     @ApplicationContext private val context: Context,
 ) : NetworkStatus {
 
+    @SuppressLint("MissingPermission")
     override fun isOnline(): Boolean {
         val connectivityManager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         val network = connectivityManager.activeNetwork ?: return false

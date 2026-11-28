@@ -106,14 +106,23 @@ fun EpisodeListScreenContent(
                 modifier = Modifier.padding(paddingValues),
             )
 
-            else -> Column(modifier = Modifier.padding(paddingValues)) {
+            else -> Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(top = paddingValues.calculateTopPadding()),
+            ) {
                 if (state.isRefreshing) {
                     RefreshingBar(modifier = Modifier.padding(horizontal = Spacing.md, vertical = Spacing.xs))
                 }
                 LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 320.dp),
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(Spacing.md),
+                    contentPadding = PaddingValues(
+                        start = Spacing.md,
+                        end = Spacing.md,
+                        top = Spacing.md,
+                        bottom = paddingValues.calculateBottomPadding() + Spacing.md,
+                    ),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {

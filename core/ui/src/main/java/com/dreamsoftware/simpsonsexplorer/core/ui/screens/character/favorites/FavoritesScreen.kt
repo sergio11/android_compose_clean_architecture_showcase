@@ -110,8 +110,13 @@ fun FavoritesScreenContent(
                     columns = GridCells.Adaptive(minSize = 320.dp),
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(paddingValues),
-                    contentPadding = PaddingValues(Spacing.md),
+                        .padding(top = paddingValues.calculateTopPadding()),
+                    contentPadding = PaddingValues(
+                        start = Spacing.md,
+                        end = Spacing.md,
+                        top = Spacing.md,
+                        bottom = paddingValues.calculateBottomPadding() + Spacing.md,
+                    ),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.sm),
                     verticalArrangement = Arrangement.spacedBy(Spacing.sm),
                 ) {
