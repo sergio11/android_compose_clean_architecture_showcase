@@ -74,7 +74,6 @@ fun MainNavigation(
                                     popUpTo(navController.graph.findStartDestination().id) {
                                         saveState = true
                                     }
-                                    launchSingleTop = true
                                     restoreState = true
                                 }
                             }

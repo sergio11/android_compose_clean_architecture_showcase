@@ -2,6 +2,7 @@ package com.dreamsoftware.simpsonsexplorer.core.ui.navigation
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -35,7 +36,13 @@ fun SimpsonsNavGraph(
                     navController.navigate(SimpsonDestination.characterDetail(characterId))
                 },
                 onNavigateToSearch = {
-                    navController.navigate(SimpsonDestination.SEARCH)
+                    navController.navigate(SimpsonDestination.SEARCH) {
+                        popUpTo(navController.graph.findStartDestination().id) {
+                            saveState = true
+                        }
+                        launchSingleTop = true
+                        restoreState = true
+                    }
                 },
             )
         }
