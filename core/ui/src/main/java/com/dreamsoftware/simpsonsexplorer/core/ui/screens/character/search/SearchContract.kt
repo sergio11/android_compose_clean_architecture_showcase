@@ -12,6 +12,7 @@ data class SearchState(
     val query: String = "",
     val isLoading: Boolean = false,
     val results: List<Character> = emptyList(),
+    val favoriteIds: Set<Int> = emptySet(),
     val error: String? = null,
 ) : UiState
 
@@ -22,6 +23,7 @@ sealed class SearchEvent : UiEvent {
     data class UpdateQuery(val query: String) : SearchEvent()
     data object ClearQuery : SearchEvent()
     data class NavigateToDetail(val characterId: Int) : SearchEvent()
+    data class ToggleFavorite(val characterId: Int, val isFavorite: Boolean) : SearchEvent()
 }
 
 /**

@@ -2,13 +2,17 @@ package com.dreamsoftware.simpsonsexplorer.core.ui.screens.character.search
 
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
 import com.dreamsoftware.simpsonsexplorer.core.domain.model.Character
+import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.GetFavoritesUseCase
 import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.SearchCharactersUseCase
+import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.ToggleFavoriteUseCase
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.IErrorMessageMapper
 import com.dreamsoftware.simpsonsexplorer.core.ui.utils.MainDispatcherRule
 import io.mockk.MockKAnnotations
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.impl.annotations.MockK
+import io.mockk.just
+import io.mockk.runs
 import io.mockk.slot
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -31,6 +35,12 @@ class SearchViewModelTest {
     private lateinit var searchCharactersUseCase: SearchCharactersUseCase
 
     @MockK
+    private lateinit var getFavoritesUseCase: GetFavoritesUseCase
+
+    @MockK
+    private lateinit var toggleFavoriteUseCase: ToggleFavoriteUseCase
+
+    @MockK
     private lateinit var errorMessageMapper: IErrorMessageMapper<DomainError>
 
     private lateinit var viewModel: SearchViewModel
@@ -47,8 +57,11 @@ class SearchViewModelTest {
     @Before
     fun setUp() {
         MockKAnnotations.init(this)
+        coEvery { getFavoritesUseCase(Unit, any(), any()) } just runs
         viewModel = SearchViewModel(
             searchCharactersUseCase,
+            getFavoritesUseCase,
+            toggleFavoriteUseCase,
             errorMessageMapper,
         )
     }

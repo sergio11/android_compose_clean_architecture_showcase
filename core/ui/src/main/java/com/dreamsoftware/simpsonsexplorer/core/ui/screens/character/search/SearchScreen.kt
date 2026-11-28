@@ -56,6 +56,9 @@ fun SearchScreen(
             onQueryChange = { viewModel.processEvent(SearchEvent.UpdateQuery(it)) },
             onClearQuery = { viewModel.processEvent(SearchEvent.ClearQuery) },
             onCharacterClick = { viewModel.processEvent(SearchEvent.NavigateToDetail(it)) },
+            onFavoriteClick = { id, isFavorite ->
+                viewModel.processEvent(SearchEvent.ToggleFavorite(id, isFavorite))
+            },
             onBackClick = onNavigateBack,
             snackbarHostState = snackbarHostState,
         )
@@ -71,6 +74,7 @@ fun SearchScreenContent(
     onQueryChange: (String) -> Unit,
     onClearQuery: () -> Unit,
     onCharacterClick: (Int) -> Unit,
+    onFavoriteClick: (Int, Boolean) -> Unit,
     onBackClick: () -> Unit,
     snackbarHostState: SnackbarHostState,
 ) {
@@ -109,9 +113,14 @@ fun SearchScreenContent(
                         items(items = state.results, key = { it.id }) { character ->
                             CharacterCard(
                                 character = character,
-                                isFavorite = false,
+                                isFavorite = state.favoriteIds.contains(character.id),
                                 onClick = { onCharacterClick(character.id) },
-                                onFavoriteClick = { },
+                                onFavoriteClick = {
+                                    onFavoriteClick(
+                                        character.id,
+                                        state.favoriteIds.contains(character.id),
+                                    )
+                                },
                             )
                         }
                     }

@@ -218,6 +218,7 @@ class ScreensScreenshotTest : ScreenshotTestBase() {
                     onQueryChange = {},
                     onClearQuery = {},
                     onCharacterClick = {},
+                    onFavoriteClick = { _, _ -> },
                     onBackClick = {},
                     snackbarHostState = SnackbarHostState(),
                 )

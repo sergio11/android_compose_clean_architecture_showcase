@@ -2,7 +2,10 @@ package com.dreamsoftware.simpsonsexplorer.core.ui.screens.character.search
 
 import androidx.lifecycle.viewModelScope
 import com.dreamsoftware.simpsonsexplorer.core.domain.DomainError
+import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.GetFavoritesUseCase
 import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.SearchCharactersUseCase
+import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.ToggleFavoriteParams
+import com.dreamsoftware.simpsonsexplorer.core.domain.usecase.character.ToggleFavoriteUseCase
 import com.dreamsoftware.simpsonsexplorer.core.ui.di.SearchErrorMapper
 import com.dreamsoftware.simpsonsexplorer.core.ui.mvi.MviViewModel
 import com.dreamsoftware.simpsonsexplorer.core.ui.support.IErrorMessageMapper
@@ -19,12 +22,18 @@ import javax.inject.Inject
 @HiltViewModel
 class SearchViewModel @Inject constructor(
     private val searchCharactersUseCase: SearchCharactersUseCase,
+    private val getFavoritesUseCase: GetFavoritesUseCase,
+    private val toggleFavoriteUseCase: ToggleFavoriteUseCase,
     @SearchErrorMapper private val errorMessageMapper: IErrorMessageMapper<DomainError>,
 ) : MviViewModel<SearchState, SearchEvent, SearchEffect>(
     SearchState(),
 ) {
 
     private var searchJob: Job? = null
+
+    override fun onAppear() {
+        loadFavorites()
+    }
 
     override fun handleEvent(event: SearchEvent) {
         when (event) {
@@ -34,6 +43,10 @@ class SearchViewModel @Inject constructor(
 
             is SearchEvent.NavigateToDetail -> {
                 sendEffect(SearchEffect.NavigateToDetail(event.characterId))
+            }
+
+            is SearchEvent.ToggleFavorite -> {
+                toggleFavorite(event.characterId, event.isFavorite)
             }
         }
     }
@@ -75,6 +88,39 @@ class SearchViewModel @Inject constructor(
                 sendEffect(SearchEffect.ShowError(errorMessage))
             },
         )
+    }
+
+    private fun loadFavorites() {
+        viewModelScope.launch {
+            getFavoritesUseCase(
+                params = Unit,
+                onSuccess = { favorites ->
+                    updateState { copy(favoriteIds = favorites.map { it.id }.toSet()) }
+                },
+                onFailure = { },
+            )
+        }
+    }
+
+    private fun toggleFavorite(characterId: Int, isFavorite: Boolean) {
+        viewModelScope.launch {
+            toggleFavoriteUseCase(
+                params = ToggleFavoriteParams(characterId, !isFavorite),
+                onSuccess = {
+                    updateState {
+                        val newFavorites = if (isFavorite) {
+                            favoriteIds - characterId
+                        } else {
+                            favoriteIds + characterId
+                        }
+                        copy(favoriteIds = newFavorites)
+                    }
+                },
+                onFailure = { error ->
+                    sendEffect(SearchEffect.ShowError(errorMessageMapper.map(error)))
+                },
+            )
+        }
     }
 
     private companion object {
