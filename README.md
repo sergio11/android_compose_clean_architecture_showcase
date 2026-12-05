@@ -314,75 +314,233 @@ flowchart LR
 | Build APK | `assembleDebug` + `assembleRelease`, publishes the debug APK to the QA portal | 8 min 35 s |
 | Security Scan (MobSF) | Static analysis of the release APK; fails on new high findings | 27 s (cached; ~2 min 30 s for a new APK) |
 
-### 🔐 APK security scan (MobSF)
+## 🔐 APK Security Analysis (MobSF)
 
-The last stage uploads the **release** APK to [MobSF](https://mobsf.github.io/) and runs its static analysis. The release artefact is the one that would ship, it is small enough for a bounded scan (the 68 MB multi-dex debug APK makes jadx thrash on a 6 GiB VM), and it carries no debug flags, so the verdict is meaningful. `scripts/mobsf-report.py` flattens the app-security, manifest and code checks into one severity table:
+The final stage of the CI pipeline performs a static security analysis of the generated Android APK using [MobSF (Mobile Security Framework)](https://mobsf.github.io/).
 
-| Level | Fails the build |
+MobSF is a mobile application security testing tool that inspects Android applications to identify potential security weaknesses in their configuration, manifest, permissions and code.
+
+As part of this process, MobSF uses tools such as **JADX** to decompile the APK's DEX bytecode into readable Java-like code. This allows the security analysis to inspect the application's implementation and identify potentially problematic patterns.
+
+### 📦 Why analyse the release APK?
+
+The pipeline uploads the **release APK** rather than the debug APK for three reasons:
+
+- **Production relevance:** The release artefact is the version intended for distribution.
+- **Resource efficiency:** It is significantly smaller than the 68 MB multi-dex debug APK, making it more suitable for the available CI environment.
+- **Meaningful results:** It avoids debug-specific configuration that could affect the relevance of the analysis.
+
+The smaller release APK also reduces the workload for JADX, which can consume considerable memory when processing large multi-dex applications.
+
+### 🛡️ Security findings and build policy
+
+The script `scripts/mobsf-report.py` collects MobSF findings from the application security, manifest and code analysis sections and consolidates them into a single severity table.
+
+The pipeline applies the following policy:
+
+| Severity | Build behaviour |
 |---|---|
-| Critical / High | Yes, unless the title matches `config/mobsf/allowlist.txt` |
-| Medium (warnings, hotspots) | No, reported only |
-| Low / Info | No, reported only |
+| Critical / High | Fails the build unless the finding title matches `config/mobsf/allowlist.txt` |
+| Medium | Reported as warnings or hotspots; does not fail the build |
+| Low / Info | Reported for informational purposes only |
 
-The allowlist has exactly one entry for this artefact: `Missing Code Signing certificate`. The POC ships no production signing key (see the disclaimer), so the APK is unsigned by design; a signed build removes the entry and nothing else is accepted. The two debug titles stay in the list so the script can also be run by hand against a debug APK. Everything else the scan reports is library-level and medium or below: `ProfileInstallReceiver` exported with a `DUMP` permission, hardcoded-looking hashes inside bundled libraries, and logging calls in Compose internals. The scan is bounded (`MOBSF_JADX_TIMEOUT`/`MOBSF_SAST_TIMEOUT`, 10 min each). The JSON, the PDF and the generated HTML are archived as artefacts and the HTML is published as **MobSF Security Report** next to the Kover report.
+This policy prevents serious security findings from passing unnoticed while allowing lower-severity findings to be reviewed without interrupting development.
+
+### 📋 Allowlisted findings
+
+The allowlist is intentionally restrictive. It contains exactly one exception for the release artefact:
+
+```text
+Missing Code Signing certificate
+```
+
+This exception is required because the project is a **Proof of Concept (POC)** and does not include a production signing key (see the project disclaimer).
+
+The APK is therefore unsigned by design.
+
+Once a production signing certificate is configured, this finding disappears and the exception is no longer necessary.
+
+Two additional debug-related titles remain in the allowlist so that the reporting script can also be executed manually against a debug APK.
+
+No other findings are explicitly accepted.
+
+The remaining reported findings are library-level observations with medium or lower severity, including:
+
+- `ProfileInstallReceiver` exported with a `DUMP` permission.
+- Hardcoded-looking hashes detected inside bundled libraries.
+- Logging calls originating from Jetpack Compose internals.
+
+These findings are retained in the report for visibility and review rather than being silently ignored.
+
+### ⏱️ Analysis timeouts and memory management
+
+The security analysis runs inside a constrained environment. The Podman VM has only 6 GiB of RAM, shared by Jenkins, SonarQube, PostgreSQL, MobSF and the Gradle agent.
+
+JADX can be particularly memory-intensive because it needs to process and reconstruct code from DEX files.
+
+To prevent excessive resource consumption, the MobSF container applies the following limits:
+
+- `JAVA_OPTS=-Xmx1200m`: limits the Java heap available to JADX to 1,200 MB.
+- `MOBSF_JADX_TIMEOUT`: limits JADX execution to 10 minutes.
+- `MOBSF_SAST_TIMEOUT`: limits the static application security testing stage to 10 minutes.
+
+These limits help prevent resource exhaustion and ensure that a security scan cannot block the pipeline indefinitely.
+
+### 📄 Security reports
+
+After the analysis completes, the pipeline archives three report formats:
+
+| Format | Purpose |
+|---|---|
+| JSON | Structured results for programmatic processing |
+| PDF | Portable security report |
+| HTML | Browser-readable security report |
+
+The generated HTML is published in Jenkins as **MobSF Security Report**, alongside the Kover coverage report.
+
+This makes the security findings accessible directly from the build results.
 
 ![Jenkins Stage View after a green build](docs/screenshots/jenkins-pipeline.png)
 
-The pipeline runs in a **single-branch job** with `disableConcurrentBuilds()`, because the controller, SonarQube, Postgres and the Gradle agent share one Podman VM (6 GiB). The stack is declared in [`docker-compose.yml`](docker-compose.yml):
+---
 
-| Service | Image | Port | Role |
-|---|---|---|---|
-| `jenkins` | `jenkins/Dockerfile` | 8080 | Controller, JCasC bootstrap, pipeline |
-| `sonarqube` | `sonarqube:26.11-community` | 9000 | Analysis and quality gate |
+## 🏗️ CI Infrastructure
+
+The CI environment runs on a single Podman VM and is composed of several containerized services defined in [`docker-compose.yml`](docker-compose.yml).
+
+Jenkins acts as the CI orchestrator, coordinating the Android build, automated tests, code quality analysis and APK security scanning.
+
+### 🐳 Service architecture
+
+The infrastructure consists of the following services:
+
+| Service | Image | Port | Responsibility |
+|---|---|---:|---|
+| `jenkins` | `jenkins/Dockerfile` | 8080 | CI controller, Configuration-as-Code bootstrap and pipeline orchestration |
+| `sonarqube` | `sonarqube:26.11-community` | 9000 | Source code analysis and quality gate |
 | `postgres` | `postgres:17-alpine` | — | SonarQube database |
-| `artifact-registry` | `registry:2` | 5000 | Local registry for the builder image |
-| `apk-server` | `nginx:alpine` | 8085 | QA download portal |
-| `mobsf` | `opensecurity/mobile-security-framework-mobsf` | 8000 | Static security analysis of the APK |
+| `artifact-registry` | `registry:2` | 5000 | Local registry for the Android builder image |
+| `apk-server` | `nginx:alpine` | 8085 | APK download portal for QA |
+| `mobsf` | `opensecurity/mobile-security-framework-mobsf` | 8000 | Static security analysis of Android APKs |
 
-Jenkins is configured through Configuration-as-Code (`jenkins/casc.yaml`): admin user, matrix authorisation, GitHub credentials, the SonarQube server and the pipeline job.
+### 🔄 Responsibilities of the main services
 
-### 🧾 Bootstrap
+- **Jenkins:** Orchestrates the pipeline, checks out the source code and coordinates build, test and analysis stages.
+- **SonarQube:** Analyses source code quality, maintainability and potential issues. Its quality gate determines whether the configured quality criteria are met.
+- **PostgreSQL:** Stores SonarQube's persistent data.
+- **Artifact Registry:** Stores the custom builder image used by the Gradle agent.
+- **APK Server:** Provides a convenient download location for generated APKs during QA.
+- **MobSF:** Inspects the generated Android APK for potential security weaknesses.
+
+Jenkins is configured using **Configuration-as-Code (JCasC)** through `jenkins/casc.yaml`.
+
+This file declaratively configures:
+
+- The initial administrator account.
+- Matrix-based authorization.
+- GitHub credentials.
+- The SonarQube server connection.
+- The Jenkins pipeline job.
+
+This approach keeps the Jenkins configuration version-controlled and reproducible instead of relying on manual configuration through the web interface.
+
+### ⚙️ Resource management
+
+All services share a single VM with 6 GiB of RAM. To avoid resource exhaustion, concurrent Jenkins builds are disabled through:
+
+```groovy
+disableConcurrentBuilds()
+```
+
+This ensures that only one pipeline execution consumes the shared infrastructure resources at a time.
+
+The MobSF analysis also applies explicit memory and execution-time limits to JADX and SAST, keeping the security scan within the available hardware constraints.
+
+---
+
+## 🧾 Bootstrap
+
+The entire CI environment can be initialized with two commands.
+
+First, create the environment configuration file:
 
 ```bash
 cp .env.example .env
+```
+
+Then deploy the infrastructure:
+
+```bash
 rake ci:deploy
 ```
 
-`rake ci:deploy` checks that Podman is reachable, creates `.env` when missing, starts the stack, waits until every service answers, runs the same Gradle gate as CI and prints the access URLs. Generate the analysis token once the server is up:
+The `ci:deploy` Rake task automates the initial setup:
+
+1. Checks that Podman is reachable.
+2. Creates `.env` if it does not already exist.
+3. Starts the complete container stack.
+4. Waits until all services become available.
+5. Runs the same Gradle verification gate used by CI.
+6. Prints the access URLs for the deployed services.
+
+This provides a single entry point for setting up the environment without manually starting each container.
+
+### 🔑 SonarQube authentication
+
+Once SonarQube is running, generate its analysis token:
 
 ```bash
 docker compose exec sonarqube /bin/sh /scripts/sonar-bootstrap.sh
 ```
 
-Paste the printed value into `.env` as `SONAR_TOKEN` and restart Jenkins.
+The script initializes the required SonarQube configuration and prints the generated token.
 
-### 🗂️ `JENKINS_HOME` and the agent workspace
+Copy the token into `.env`:
 
-The pipeline agent is a container started through the Podman socket, and the docker-workflow plugin bind-mounts the workspace by its **absolute path**. `JENKINS_HOME` must therefore be the same path on the host and inside the controller, or the agent sees an empty workspace and every `sh` step fails.
+```env
+SONAR_TOKEN=your_generated_token
+```
 
-The Jenkins home lives in the project (`.ci/jenkins_home`, git-ignored) and a single variable drives both sides:
+Restart Jenkins afterwards so that Configuration-as-Code loads the updated credential.
 
-| Variable | Meaning |
-|---|---|
-| `JENKINS_HOME_PATH` | Absolute path of `.ci/jenkins_home`, identical on host and controller |
+The token allows Jenkins to authenticate against SonarQube when uploading analysis results.
 
-On Windows, podman-compose rewrites plain bind sources (`/mnt/c/...` becomes `/mnt/c/mnt/c/...`), so `docker-compose.yml` uses a bind-backed volume whose `driver_opts.device` is passed through untouched. Prefer a native Linux filesystem: on a `/mnt/c` share Gradle occasionally reports an unreadable output directory, because drvfs returns transient I/O errors under load.
+---
 
-### 🩺 Troubleshooting
+## 📊 CI Pipeline Overview
 
-| Symptom | Fix |
-|---|---|
-| `Invalid username or token` at checkout | The repository is private: `GITHUB_TOKEN` needs `repo` scope. JCasC renders it only at controller start, so recreate the container after changing it. |
-| Agent workspace is empty, or `permission denied` on `/var/jenkins_home` | `JENKINS_HOME` differs between host and controller. Point `JENKINS_HOME_PATH` at the absolute path of `.ci/jenkins_home`. |
-| Jenkins cannot start the builder image | Check the registry (`curl localhost:5000/v2/`) and run `PUSH_BUILDER_IMAGE=1 ./scripts/build-android-builder.sh`. |
-| `koverVerify` fails | Read `build/reports/kover/html/index.html`; add tests instead of lowering the bound. |
-| `verifyRoborazziDebug` fails | Inspect `build/outputs/roborazzi/*_compare.png`; re-record only when the UI change is intended. |
-| SonarQube reports "Not authorized" | Regenerate the token with `scripts/sonar-bootstrap.sh` and update `.env`. |
-| MobSF stage: `MOBSF_API_KEY is required` | JCasC renders the credential at controller start: set `MOBSF_API_KEY` in `.env` and recreate the Jenkins container. |
-| MobSF stage times out on upload | MobSF is still running its first-start migrations; the script waits up to five minutes. Check `podman logs simpsons-mobsf`. |
-| The whole VM dies during the MobSF stage | jadx sizes its heap from the RAM it can see (~4 GB of the 6 GiB VM). `JAVA_OPTS=-Xmx1200m` in the `mobsf` service keeps it inside its share; `wsl --shutdown` then `podman machine start` recovers the machine. |
-| Everything unresponsive mid-build | Controller, SonarQube, MobSF, Postgres and the agent share one VM: run one build at a time and keep `disableConcurrentBuilds()`. |
-| `Accessing unreadable inputs or outputs is not supported` | Workspace on a Windows `/mnt/c` share (drvfs). Move `JENKINS_HOME_PATH` to the VM disk or re-run; it is a transient I/O failure. |
+The pipeline integrates build automation, testing, code quality analysis and mobile application security scanning into a single workflow.
+
+Each stage contributes to validating the Android application before its artefacts are made available for QA.
+
+| Stage | Tool | Purpose |
+|---|---|---|
+| Source checkout | Git / Jenkins | Retrieves the project source code |
+| Build and verification | Gradle | Compiles the Android application and runs verification tasks |
+| Test coverage | Kover | Measures test coverage and enforces the configured threshold |
+| Visual regression | Roborazzi | Compares UI screenshots against recorded references |
+| Code quality | SonarQube | Analyses source code and evaluates the quality gate |
+| APK security | MobSF / JADX | Performs static security analysis on the release APK |
+| Artefact publication | Jenkins / APK Server | Archives reports and makes the APK available for QA |
+
+### ✅ Build quality gates
+
+The pipeline uses automated quality gates to prevent builds that do not meet the project's requirements from being considered successful.
+
+These include:
+
+- **Kover:** Enforces the minimum test coverage requirement.
+- **Roborazzi:** Detects unintended visual changes in the Android UI.
+- **SonarQube:** Evaluates source code quality against the configured quality gate.
+- **MobSF:** Blocks builds containing Critical or High security findings, unless explicitly allowlisted.
+
+Together, these checks provide automated validation of the application's functionality, visual consistency, code quality and security.
+
+### 📦 Build artefacts
+
+The pipeline archives the generated APK and the reports produced by the different analysis tools.
+
+These artefacts provide traceability between a particular build and its verification results, making it easier to review the quality and security status of each pipeline execution.
 
 ### 📸 Evidence
 
