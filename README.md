@@ -23,9 +23,6 @@ Simpsons Explorer is a local Proof of Concept for a **production-shaped Android 
 
 > Compose screens emit MVI intents to ViewModels that only depend on use cases. Use cases speak a `Result`-based domain and know nothing about Android. Repositories answer from an in-memory cache, then Room, then the public Simpsons API, so a cold start with no network still renders the last known Springfield. Kover enforces 80 % line coverage, Roborazzi compares 23 goldens (light/dark, phone/tablet, empty/loading/error/content), detekt and ktlint gate the code style, SonarQube aggregates the analysis, Jenkins builds the debug and release APKs inside an SDK 37 image, MobSF scans the release artefact for security regressions, and the QA portal serves the result.
 
----
-
-
 </div>
 
 ---
