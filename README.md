@@ -25,8 +25,6 @@ Simpsons Explorer is a local Proof of Concept for a **production-shaped Android 
 
 </div>
 
----
-
 ## ⚠️ Disclaimer
 
 This repository is an engineering experiment meant to be read and run locally. It is a POC, not a published product: there is no Play Store release, no analytics, no crash reporting, no remote feature flags and no production signing. The Jenkins/SonarQube stack is a demo environment pinned to a single Podman VM, not a hardened CI platform.
