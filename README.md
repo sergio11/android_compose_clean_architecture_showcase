@@ -41,8 +41,7 @@ The goal is to make the *whole* Android delivery path visible: from a Compose sc
 - making offline-first explicit instead of accidental,
 - modelling errors as values instead of exceptions,
 - keeping UI state single-sourced and effects one-shot,
-- enforcing coverage and visual regressions instead of trusting a green unit-test run,
-- and building without an Android SDK on the developer machine.
+- enforcing coverage and visual regressions instead of trusting a green unit-test run
 
 > **The hard part is not the Simpsons API. It is that every layer keeps its promises when the network, the database and the renderer are all replaceable.**
 
