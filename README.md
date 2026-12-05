@@ -292,20 +292,6 @@ The first analysis flagged four vulnerabilities. All of them were fixed in code,
 
 The latest analysis reports **0 open issues**, `Security A`, `Reliability A`, `Maintainability A` and a passing quality gate.
 
-### 🧭 Conventions
-
-| Area | Rule |
-|---|---|
-| Kotlin | Official style guide, trailing commas, 120-column limit; ktlint owns formatting (`.editorconfig`) |
-| Compose | `PascalCase` for `Unit` composables, `Modifier` as first optional parameter, state hoisted (`*Screen` owns the ViewModel, `*ScreenContent` is stateless) |
-| Design values | Never hard-coded: `SimpsonsColors`, `Spacing`, `Radius`, `Motion` and `MaterialTheme.typography` only |
-| detekt | `config/detekt/detekt.yml` is the single source of truth (`buildUponDefaultConfig = false`); cyclomatic 18, cognitive 15, long method 60 |
-| Dependencies | `gradle/verification-metadata.xml` pins the SHA-256 of every artefact; refresh it with `./gradlew --write-verification-metadata sha256 <tasks>` |
-| Declarative files | `MagicNumber`, `LongMethod` and `LongParameterList` are excluded for `components/`, `theme/`, `*Screen.kt` and tests |
-| Tests | Live in `src/test/java` next to the code; ViewModels use `MainDispatcherRule` + MockK; goldens are regenerated only for intended UI changes |
-| Branches | `main` releasable, `develop` integrates, `feature/<short>` and `fix/<short>` for work in progress |
-| Commits | Imperative, English, compact (`Add cartoon design system tokens`); no `Co-authored-by` trailers |
-
 ## 🔄 CI/CD
 
 ```mermaid
