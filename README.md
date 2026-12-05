@@ -17,15 +17,14 @@
 [![Podman](https://img.shields.io/badge/Podman-no_local_SDK-892CA0?style=for-the-badge&logo=podman&logoColor=white)](https://podman.io/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue?style=for-the-badge)](#-license)
 
-### Clean Architecture + MVI, a two-level offline cache, screenshot goldens for every screen state, and a Jenkins + SonarQube pipeline that builds the APK without an Android SDK on the host
+### Clean Architecture + MVI, a two-level offline cache, screenshot goldens for every screen state, and a Jenkins + SonarQube pipeline that builds the APK
 
 Simpsons Explorer is a local Proof of Concept for a **production-shaped Android app**: the UI is a custom comic design system, the domain is pure Kotlin, the data layer is cache-first, and the whole quality gate — static analysis, tests, coverage and visual regression — runs in containers.
 
-> **In one paragraph:** Compose screens emit MVI intents to ViewModels that only depend on use cases. Use cases speak a `Result`-based domain and know nothing about Android. Repositories answer from an in-memory cache, then Room, then the public Simpsons API, so a cold start with no network still renders the last known Springfield. Kover enforces 80 % line coverage, Roborazzi compares 23 goldens (light/dark, phone/tablet, empty/loading/error/content), detekt and ktlint gate the code style, SonarQube aggregates the analysis, Jenkins builds the debug and release APKs inside an SDK 37 image, MobSF scans the release artefact for security regressions, and the QA portal serves the result.
+> Compose screens emit MVI intents to ViewModels that only depend on use cases. Use cases speak a `Result`-based domain and know nothing about Android. Repositories answer from an in-memory cache, then Room, then the public Simpsons API, so a cold start with no network still renders the last known Springfield. Kover enforces 80 % line coverage, Roborazzi compares 23 goldens (light/dark, phone/tablet, empty/loading/error/content), detekt and ktlint gate the code style, SonarQube aggregates the analysis, Jenkins builds the debug and release APKs inside an SDK 37 image, MobSF scans the release artefact for security regressions, and the QA portal serves the result.
 
 ---
 
-[⚠️ Disclaimer](#-disclaimer) · [🎯 Project goal](#-project-goal) · [✨ Key highlights](#-key-highlights) · [🏗️ Architecture](#-architecture) · [🎨 Design system](#-design-system) · [🧰 Tech stack](#-tech-stack) · [🧪 Testing](#-testing-strategy) · [📊 Quality gates](#-quality-gates) · [🔄 CI/CD](#-cicd) · [🚀 Getting started](#-getting-started) · [📸 Screens](#-screens) · [📄 License](#-license)
 
 </div>
 
