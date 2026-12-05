@@ -627,10 +627,6 @@ Real device captures showcasing the Springfield Cartoon Pop design system, splas
 - **One branch, one job.** The demo runs the single-branch pipeline to fit the 6 GiB VM; the multibranch job is declared in JCasC but not built during the demo.
 - **Not benchmarked.** Startup time, frame timing and memory are not measured.
 
-## 📚 Assets
-
-Everything a reader needs lives in this README. The repository keeps only assets under `docs/`: the CI/CD captures and real-device app screenshots in `docs/screenshots/`, and the bundled font licences (OFL) in `docs/licenses/`. The application Roborazzi goldens stay next to their tests.
-
 ## 📄 License
 
 MIT — see [`LICENSE`](LICENSE).
