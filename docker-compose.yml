@@ -45,9 +45,6 @@ services:
       - "${SONAR_PORT:-9000}:9000"
     environment:
       - SONAR_ES_BOOTSTRAP_CHECKS_DISABLE=true
-      # The whole stack shares one Podman VM, so each SonarQube process gets a
-      # small fixed heap instead of the 1-2 GB defaults. 512m is the minimum the
-      # embedded Elasticsearch accepts.
       - SONAR_WEB_JAVAOPTS=-Xms128m -Xmx512m
       - SONAR_CE_JAVAOPTS=-Xms128m -Xmx512m
       - SONAR_SEARCH_JAVAOPTS=-Xms512m -Xmx512m
@@ -106,23 +103,16 @@ services:
     ports:
       - "${MOBSF_PORT:-8000}:8000"
     environment:
-      # The pipeline only talks to the REST API; the key is the whole auth model.
       - "MOBSF_API_KEY=${MOBSF_API_KEY:?set MOBSF_API_KEY in .env}"
-      # jadx sizes its heap as 70% of the RAM it can see. Without a cap it would
-      # claim ~4 GB of the 6 GiB VM and starve the controller and the agent.
       - "JAVA_OPTS=-Xmx1200m"
-      # Bound the slow phases: the gate depends on the manifest and app-security
-      # checks, so code decompilation must never hang the pipeline.
       - "MOBSF_JADX_TIMEOUT=600"
       - "MOBSF_SAST_TIMEOUT=600"
     volumes:
-      # Uploaded APKs, the MobSF database and the generated reports.
       - mobsf_data:/home/mobsf/.MobSF
     networks:
       - ci-network
     restart: unless-stopped
     healthcheck:
-      # The image ships python3 but not necessarily curl.
       test:
         - "CMD-SHELL"
         - "python3 -c \"import urllib.request; urllib.request.urlopen('http://localhost:8000/login/', timeout=5)\" || exit 1"
@@ -133,10 +123,6 @@ services:
 
 volumes:
   jenkins_home:
-    # Bind-backed volume: the device is a real host directory, mounted at the very
-    # same absolute path inside the controller. Podman passes driver_opts.device
-    # through untouched, which a plain bind source does not (podman-compose on
-    # Windows rewrites it to C:\... -> /mnt/c/mnt/c/...).
     name: jenkins_home
     driver: local
     driver_opts:
